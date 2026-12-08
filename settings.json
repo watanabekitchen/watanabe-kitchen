@@ -1,0 +1,256 @@
+{
+  "schedule": {
+    "leadDays": 1,
+    "days": {
+      "2026-12-18": {
+        "soldOut": false,
+        "slots": [],
+        "open": false
+      },
+      "2026-12-08": {
+        "soldOut": false,
+        "slots": [
+          "12–2 PM",
+          "5–7 PM"
+        ],
+        "open": false
+      },
+      "2026-12-09": {
+        "soldOut": true,
+        "slots": [
+          "5–7 PM"
+        ],
+        "open": true
+      },
+      "2026-12-14": {
+        "soldOut": false,
+        "slots": [
+          "12–2 PM",
+          "5–7 PM"
+        ],
+        "open": true
+      },
+      "2026-12-25": {
+        "soldOut": false,
+        "slots": [
+          "12–2 PM",
+          "5–7 PM"
+        ],
+        "open": true
+      },
+      "2026-12-15": {
+        "soldOut": false,
+        "slots": [
+          "12–2 PM",
+          "5–7 PM"
+        ],
+        "open": true
+      },
+      "2026-12-16": {
+        "soldOut": false,
+        "slots": [
+          "5–7 PM"
+        ],
+        "open": true
+      },
+      "2026-12-17": {
+        "soldOut": false,
+        "slots": [
+          "12–2 PM",
+          "5–7 PM"
+        ],
+        "open": true
+      },
+      "2026-12-10": {
+        "soldOut": false,
+        "slots": [
+          "12–2 PM",
+          "5–7 PM"
+        ],
+        "open": false
+      },
+      "2026-12-21": {
+        "soldOut": false,
+        "slots": [
+          "12–2 PM",
+          "5–7 PM"
+        ],
+        "open": true
+      },
+      "2026-12-11": {
+        "soldOut": false,
+        "slots": [
+          "12–2 PM"
+        ],
+        "open": true
+      },
+      "2026-12-22": {
+        "soldOut": false,
+        "slots": [
+          "12–2 PM",
+          "5–7 PM"
+        ],
+        "open": true
+      },
+      "2026-12-23": {
+        "soldOut": false,
+        "slots": [
+          "5–7 PM"
+        ],
+        "open": true
+      },
+      "2026-12-24": {
+        "soldOut": false,
+        "slots": [
+          "12–2 PM",
+          "5–7 PM"
+        ],
+        "open": true
+      }
+    },
+    "daysAhead": 14,
+    "slotOptions": [
+      "11 AM–1 PM",
+      "12–2 PM",
+      "5–7 PM",
+      "7–8:30 PM"
+    ]
+  },
+  "site": {
+    "permitNumber": "",
+    "phonePretty": "213.349.0834",
+    "pickupAddress": "1330 Factory Pl",
+    "phone": "+12133490834",
+    "price": 100,
+    "payments": [
+      "Venmo",
+      "Zelle",
+      "Cash"
+    ],
+    "maxPerOrder": 4,
+    "instagram": "watanabe_kitchen"
+  },
+  "pages": {
+    "about": {
+      "photo": "",
+      "placeholder": true,
+      "body": "Placeholder — a few lines from Niki about who she is, where she learned to cook, and why bentos.\n\nPlaceholder — what a box usually looks like: four tiers, a mix of protein, vegetables, rice and something sweet.",
+      "title": "about niki"
+    },
+    "tins": {
+      "photo": "",
+      "placeholder": true,
+      "title": "tin drop",
+      "body": "Placeholder — rinse your tins and leave them in the tote at Niki's door (or hand them back at your next delivery).\n\nPlaceholder — please return tins within a week so they can go out to the next neighbor."
+    },
+    "pricing": {
+      "photo": "",
+      "placeholder": true,
+      "body": "$100 per four-tier bento — enough food for two.\n\nPlaceholder — delivery is free within walking distance; tins are included with your first order.\n\nPay at handoff with Venmo, Zelle or cash.",
+      "title": "pricing"
+    },
+    "sourcing": {
+      "photo": "",
+      "placeholder": true,
+      "title": "where it comes from",
+      "body": "Placeholder — the markets and farms Niki buys from (e.g. a farmers market, a Japanese grocer, a fish supplier).\n\nPlaceholder — anything she makes from scratch: dashi, pickles, sauces."
+    }
+  },
+  "menu": {
+    "note": "Placeholder menu — Niki's hand-drawn menu photo will go here.",
+    "image": "media/menu-20261208-231032.jpg",
+    "dishes": [
+      {
+        "name": "Salmon shioyaki",
+        "contains": [
+          "fish"
+        ],
+        "diet": [
+          "pescatarian",
+          "gluten-free",
+          "vegetarian"
+        ],
+        "desc": "Salt-grilled salmon, lemon"
+      },
+      {
+        "name": "Tamagoyaki",
+        "contains": [
+          "egg",
+          "fish",
+          "soy"
+        ],
+        "diet": [
+          "vegetarian",
+          "pescatarian"
+        ],
+        "desc": "Rolled dashi omelette"
+      },
+      {
+        "name": "Kabocha nimono",
+        "contains": [
+          "soy"
+        ],
+        "diet": [
+          "vegan",
+          "vegetarian",
+          "pescatarian"
+        ],
+        "desc": "Simmered squash, ginger"
+      },
+      {
+        "name": "Spinach goma-ae",
+        "contains": [
+          "sesame",
+          "soy"
+        ],
+        "diet": [
+          "vegan",
+          "vegetarian",
+          "pescatarian"
+        ],
+        "desc": "Blanched spinach, sesame dressing"
+      },
+      {
+        "name": "Chicken karaage",
+        "contains": [
+          "soy",
+          "wheat"
+        ],
+        "diet": [],
+        "desc": "Ginger-soy fried chicken"
+      },
+      {
+        "name": "Seasonal pickles",
+        "contains": [],
+        "diet": [
+          "vegan",
+          "vegetarian",
+          "pescatarian",
+          "gluten-free"
+        ],
+        "desc": "House tsukemono"
+      },
+      {
+        "name": "Rice with furikake",
+        "contains": [
+          "sesame",
+          "fish"
+        ],
+        "diet": [
+          "vegetarian",
+          "pescatarian"
+        ],
+        "desc": "Koshihikari rice, seaweed-sesame sprinkle"
+      }
+    ],
+    "week": "Sample menu · week of Dec 7"
+  },
+  "updated": "2026-12-08T23:11:34.869Z",
+  "bulletin": "Sample bulletin: Winter menu starts this week — yu",
+  "pause": {
+    "note": "",
+    "until": "",
+    "on": false
+  },
+  "_about": "Edited by Kitchen Controls. The order page reads this file."
+}

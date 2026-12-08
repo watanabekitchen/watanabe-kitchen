@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Watanabe Kitchen — Order a Bento</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,400;0,500;0,600;0,700;0,800;1,800;1,900&display=swap" rel="stylesheet">
+<style>
+
+  :root{
+    --brown:#6f5646; --brown-d:#5a4538; --brown-l:#836756;
+    --cream:#f3ebe2; --cream-d:#e6d9cc; --ink:#2b211b;
+    --line:rgba(243,235,226,.28);
+    --r:18px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    font-family:"Rubik",system-ui,sans-serif; color:var(--cream);
+    background-color:var(--brown);
+    background-image:
+      radial-gradient(circle at 25% 25%, rgba(0,0,0,.10) 1px, transparent 1.6px),
+      radial-gradient(circle at 75% 75%, rgba(255,255,255,.06) 1px, transparent 1.6px);
+    background-size:6px 6px, 6px 6px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:560px;margin:0 auto;padding:28px 20px 60px}
+
+  /* header */
+  .top{display:flex;justify-content:space-between;align-items:center;font-size:13px;letter-spacing:.02em;opacity:.9}
+  .top a{color:var(--cream)}
+  h1{
+    font-weight:900;font-style:italic;font-size:clamp(52px,15vw,84px);
+    line-height:.86;letter-spacing:-.03em;margin:26px 0 18px;text-transform:lowercase;
+  }
+  .stamps{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 22px}
+  .stamp{
+    border:2px solid var(--cream);border-radius:999px;padding:7px 14px;
+    font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.05em;
+    transform:rotate(-3deg);
+  }
+  .stamp:nth-child(2){transform:rotate(2deg)}
+  .stamp:nth-child(3){transform:rotate(-1deg)}
+  .pitch{list-style:none;padding:0;margin:0 0 8px;font-size:18px;line-height:1.35}
+  .pitch li{display:flex;gap:12px;margin:0 0 12px}
+  .pitch li::before{content:"✶";font-size:20px;line-height:1.1}
+  .away{
+    background:var(--cream);color:var(--ink);border-radius:var(--r);
+    padding:12px 16px;font-size:15px;margin:18px 0 0;display:none;
+  }
+  .away b{font-weight:700}
+
+  /* form */
+  form{margin-top:30px}
+  .step{border-top:1.5px dashed var(--line);padding:22px 0 6px}
+  .step h2{
+    font-style:italic;font-weight:800;font-size:24px;margin:0 0 4px;text-transform:lowercase;letter-spacing:-.01em;
+  }
+  .hint{font-size:14px;opacity:.8;margin:0 0 14px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{position:relative}
+  .chip input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+  .chip span{
+    display:inline-block;border:1.5px solid var(--cream);border-radius:999px;
+    padding:10px 15px;font-size:15px;font-weight:500;user-select:none;cursor:pointer;
+    
+  }
+  .chip input:checked + span{background:var(--cream);color:var(--brown-d)}
+  .chip input:focus-visible + span{outline:3px solid #fff;outline-offset:2px}
+  .chip.day span{min-width:74px;text-align:center;line-height:1.15;padding:9px 12px}
+  .chip.day small{display:block;font-size:11px;opacity:.75;text-transform:uppercase;letter-spacing:.06em}
+
+  .qty{display:flex;align-items:center;gap:14px}
+  .qty button{
+    width:46px;height:46px;border-radius:50%;border:1.5px solid var(--cream);
+    background:transparent;color:var(--cream);font-size:24px;font-family:inherit;cursor:pointer;
+  }
+  .qty output{font-size:34px;font-weight:800;font-style:italic;min-width:30px;text-align:center}
+  .qty .feeds{font-size:14px;opacity:.85}
+
+  label.f{display:block;font-size:13px;text-transform:uppercase;letter-spacing:.06em;opacity:.85;margin:14px 0 6px}
+  input.t, textarea{
+    width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--cream);
+    border:0;border-radius:12px;padding:13px 14px;
+  }
+  textarea{min-height:78px;resize:vertical}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .cond{display:none}
+  .cond.on{display:block}
+
+  /* summary */
+  .ticket{
+    margin-top:28px;background:var(--cream);color:var(--ink);border-radius:var(--r);
+    padding:20px 18px;position:relative;
+  }
+  .ticket::before{ /* tear-off edge like the flyer */
+    content:"";position:absolute;left:14px;right:14px;top:-1px;border-top:2px dashed var(--brown-l);
+  }
+  .ticket h3{margin:0 0 10px;font-style:italic;font-weight:900;font-size:26px;text-transform:lowercase}
+  .ticket pre{
+    white-space:pre-wrap;font-family:inherit;font-size:14.5px;line-height:1.45;margin:0 0 14px;
+    background:#fff8;border-radius:10px;padding:12px;
+  }
+  .total{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;font-size:18px;margin:0 0 14px}
+  .total b{font-size:28px;font-style:italic;font-weight:900}
+  .btn{
+    display:block;width:100%;text-align:center;text-decoration:none;cursor:pointer;
+    font:inherit;font-weight:700;font-size:17px;border-radius:999px;padding:15px 18px;margin:8px 0 0;border:0;
+  }
+  .btn.primary{background:var(--brown-d);color:var(--cream)}
+  .btn.ghost{background:transparent;border:2px solid var(--brown-d);color:var(--brown-d)}
+  .btn[aria-disabled="true"]{opacity:.4;pointer-events:none}
+  .missing{font-size:13.5px;color:#8a3b25;margin:6px 0 0;min-height:1em}
+  .small{font-size:13px;opacity:.75;margin:10px 0 0;line-height:1.4}
+
+  .list{
+    margin-top:26px;border:2px solid var(--cream);border-radius:var(--r);padding:18px;
+  }
+  .list h3{margin:0 0 4px;font-style:italic;font-weight:800;font-size:22px;text-transform:lowercase}
+  .list p{margin:0 0 12px;font-size:15px;opacity:.9}
+  .list .btn{background:var(--cream);color:var(--brown-d)}
+
+  footer{margin-top:36px;font-size:13px;opacity:.8;line-height:1.6;text-align:center}
+  footer a{color:var(--cream)}
+  .permit{margin-top:8px;font-weight:700}
+  .toast{
+    position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--cream);
+    padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;
+  }
+  .toast.on{opacity:1}
+
+  /* ---------- logo ---------- */
+  .logo{display:inline-block;width:1em;height:1.09em;color:currentColor;vertical-align:-.2em}
+  .brand{display:flex;align-items:center;gap:8px}
+  .brand .logo{font-size:22px}
+  .hero{position:relative}
+  .sticker{
+    position:absolute;right:2px;bottom:-6px;width:92px;height:92px;border-radius:50%;
+    background:var(--cream);color:var(--ink);display:flex;align-items:center;justify-content:center;
+    transform:rotate(8deg);box-shadow:0 3px 0 rgba(0,0,0,.18);
+  }
+  .sticker .logo{font-size:58px}
+  @media (max-width:420px){ .sticker{width:80px;height:80px;bottom:-2px} .sticker .logo{font-size:46px} }
+
+  /* ---------- tear-off tabs ---------- */
+  .tear{margin-top:30px}
+  .tear h3{margin:0 0 4px;font-style:italic;font-weight:800;font-size:22px;text-transform:lowercase}
+  .tear p.hint{margin:0 0 12px}
+  .flyer-edge{
+    background:var(--cream);color:var(--ink);border-radius:4px 4px 0 0;
+    padding:12px 14px 10px;font-size:12.5px;font-style:italic;letter-spacing:.01em;
+    box-shadow:0 2px 0 rgba(0,0,0,.12);
+  }
+  .tabs{display:flex;background:transparent;align-items:flex-start;user-select:none;-webkit-user-select:none}
+  .tab{
+    flex:1 1 0;min-width:0;height:178px;position:relative;cursor:grab;touch-action:none;
+    background:var(--cream);color:var(--ink);
+    border-left:1.5px dashed rgba(43,33,27,.45);
+    display:flex;flex-direction:column;align-items:center;padding-top:10px;
+    transform-origin:50% 0;transition:transform .15s ease;
+    box-shadow:0 2px 0 rgba(0,0,0,.12);
+  }
+  .tab:first-child{border-left:0}
+  .tab .logo{font-size:26px;flex:none}
+  .tab .vt{
+    writing-mode:vertical-rl;transform:rotate(180deg);
+    font-size:11px;line-height:1.35;white-space:nowrap;margin-top:8px;text-align:left;
+  }
+  .tab:hover{transform:rotate(-1.5deg)}
+  .tab.pulling{transition:none;cursor:grabbing}
+  .tab.torn{
+    height:16px;cursor:default;box-shadow:none;
+    clip-path:polygon(0 0,100% 0,100% 55%,88% 100%,72% 62%,55% 100%,38% 58%,20% 100%,6% 64%,0 90%);
+  }
+  .tab.torn > *{visibility:hidden}
+  .tab.torn:hover{transform:none}
+  .flying{
+    position:fixed;z-index:60;pointer-events:none;
+    background:var(--cream);color:var(--ink);
+    display:flex;flex-direction:column;align-items:center;padding-top:10px;
+    box-shadow:0 10px 24px rgba(0,0,0,.35);border-radius:2px;
+    clip-path:polygon(0 4%,8% 0,22% 5%,36% 0,52% 4%,68% 0,84% 5%,100% 1%,100% 100%,0 100%);
+    transition:transform .9s cubic-bezier(.2,.7,.3,1),opacity .9s ease;
+  }
+  .flying .logo{font-size:26px}
+  .flying .vt{writing-mode:vertical-rl;transform:rotate(180deg);font-size:11px;line-height:1.35;white-space:nowrap;margin-top:8px}
+  .got{
+    display:none;margin-top:16px;background:var(--cream);color:var(--ink);border-radius:var(--r);padding:16px;
+    transform:rotate(-1deg);
+  }
+  .got.on{display:block;animation:pop .35s ease}
+  @keyframes pop{from{transform:rotate(-1deg) scale(.92);opacity:0}to{transform:rotate(-1deg) scale(1);opacity:1}}
+  .got b.big{display:block;font-size:20px;font-style:italic;font-weight:900;margin-bottom:4px;text-transform:lowercase}
+  .got .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .got .btn{margin:0;font-size:15px;padding:12px}
+  .got .btn.primary{background:var(--brown-d);color:var(--cream)}
+  .got .btn.ghost{border:2px solid var(--brown-d);color:var(--brown-d);background:transparent}
+  .preview-tag{position:fixed;top:10px;right:10px;z-index:50;background:#ffd166;color:#2b211b;font:700 11px/1 "Rubik",system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:6px 10px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+
+  /* ---------- v3: tabs, banners, pages, menu ---------- */
+  .hero h1{margin-bottom:14px}
+  .bulletin{
+    display:none;margin:4px 0 0;background:var(--cream);color:var(--ink);border-radius:14px;
+    padding:11px 14px 11px 40px;font-size:15px;line-height:1.35;position:relative;transform:rotate(-.6deg);
+  }
+  .bulletin.on{display:block}
+  .bulletin::before{content:"✶";position:absolute;left:15px;top:9px;font-size:18px}
+  .paused{display:none;margin:10px 0 0;border:2px dashed var(--cream);border-radius:14px;padding:12px 14px;font-size:15px}
+  .paused.on{display:block}
+  .paused b{font-weight:800;font-style:italic;font-size:18px;display:block;text-transform:lowercase}
+
+  .tabbar{
+    position:sticky;top:0;z-index:30;margin:18px -20px 0;padding:10px 20px;
+    background:var(--brown);display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;
+    border-bottom:1.5px dashed var(--line);
+  }
+  .tabbar::-webkit-scrollbar{display:none}
+  .tabbar a{
+    flex:none;color:var(--cream);text-decoration:none;font-size:13.5px;font-weight:700;
+    padding:8px 10px;border-radius:999px;border:1.5px solid transparent;text-transform:lowercase;letter-spacing:.01em;
+  }
+  .tabbar a[aria-current="page"]{background:var(--cream);color:var(--brown-d)}
+  .tabbar a:not([aria-current="page"]):hover{border-color:var(--line)}
+
+  .view{display:none}
+  .view.on{display:block;animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  .view > h2.page{
+    font-weight:900;font-style:italic;font-size:40px;line-height:.95;letter-spacing:-.02em;margin:26px 0 14px;text-transform:lowercase;
+  }
+  .body p{font-size:17px;line-height:1.5;margin:0 0 14px}
+  .ph{
+    display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+    border:1.5px dashed var(--cream);border-radius:999px;padding:4px 9px;margin:0 0 12px;opacity:.85;
+  }
+
+  .photo{
+    border-radius:var(--r);overflow:hidden;margin:6px 0 18px;background:rgba(243,235,226,.08);
+    aspect-ratio:4/3;position:relative;
+  }
+  .photo img{width:100%;height:100%;object-fit:cover;display:block}
+  .photo.empty{
+    border:2px dashed var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+    color:var(--cream);opacity:.85;font-size:13px;letter-spacing:.04em;text-transform:uppercase;font-weight:700;
+  }
+  .photo.empty .logo{font-size:44px;opacity:.7}
+
+  /* day + time picker */
+  .chip.day.sold span{opacity:.45;text-decoration:line-through;cursor:not-allowed}
+  .chip.day.sold input{cursor:not-allowed}
+  .chip.day em{display:block;font-style:normal;font-size:10px;letter-spacing:.06em;text-transform:uppercase;opacity:.8}
+  .slots{margin-top:14px;display:none}
+  .slots.on{display:block}
+  .slots .lbl{font-size:13px;text-transform:uppercase;letter-spacing:.06em;opacity:.85;margin:0 0 8px}
+  .nodays{font-size:15px;opacity:.9;border:1.5px dashed var(--line);border-radius:14px;padding:12px 14px}
+  .menulink{color:var(--cream);font-size:14px;font-weight:700}
+
+  /* menu */
+  .menuhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:6px 0 10px;font-size:14px;opacity:.9}
+  .menuimg{
+    display:block;width:100%;border:0;padding:0;background:var(--cream);border-radius:6px;cursor:zoom-in;
+    box-shadow:0 6px 0 rgba(0,0,0,.18);transform:rotate(-.8deg);margin:8px 0 22px;overflow:hidden;
+  }
+  .menuimg img{display:block;width:100%;height:auto}
+  .menuimg.empty{
+    cursor:default;aspect-ratio:3/4;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    color:var(--ink);gap:10px;text-align:center;padding:24px;
+    background-image:repeating-linear-gradient(0deg,transparent 0 31px,rgba(43,33,27,.12) 31px 32px);
+  }
+  .menuimg.empty .logo{font-size:64px}
+  .menuimg.empty b{font-style:italic;font-weight:900;font-size:26px;text-transform:lowercase}
+  .menuimg.empty span{font-size:14px;opacity:.75;max-width:260px}
+  .filters{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 6px}
+  .filters button{
+    font:inherit;font-size:13.5px;font-weight:600;color:var(--cream);background:transparent;cursor:pointer;
+    border:1.5px solid var(--cream);border-radius:999px;padding:7px 12px;
+  }
+  .filters button[aria-pressed="true"]{background:var(--cream);color:var(--brown-d)}
+  .filtnote{font-size:13px;opacity:.8;margin:6px 0 12px;min-height:1em}
+  .dishes{list-style:none;padding:0;margin:0}
+  .dish{border-top:1.5px dashed var(--line);padding:14px 0;transition:opacity .2s}
+  .dish.dim{opacity:.32}
+  .dish .n{font-size:18px;font-weight:700}
+  .dish .d{font-size:14.5px;opacity:.85;margin:2px 0 8px}
+  .tags{display:flex;flex-wrap:wrap;gap:6px}
+  .tag{font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border-radius:999px;padding:4px 9px}
+  .tag.ok{background:var(--cream);color:var(--brown-d)}
+  .tag.has{border:1.5px solid var(--line)}
+  .lightbox{
+    position:fixed;inset:0;z-index:80;background:rgba(20,15,12,.92);display:none;align-items:center;justify-content:center;padding:16px;
+  }
+  .lightbox.on{display:flex}
+  .lightbox img{max-width:100%;max-height:100%;border-radius:4px}
+  .lightbox button{
+    position:absolute;top:14px;right:14px;font:inherit;font-weight:700;font-size:15px;border:0;border-radius:999px;
+    background:var(--cream);color:var(--ink);padding:9px 14px;cursor:pointer;
+  }
+  form.closed{opacity:.45;pointer-events:none}
+
+  .preview-tag{top:auto !important;bottom:12px;right:12px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="wk-logo" viewBox="0 0 743 807"><path fill="currentColor" fill-rule="evenodd" d=" M362.5,796.5C374.1,796.1 384.4,795.3 385.5,794.7C386.6,794.1 395.1,793.1 404.5,792.4C433.0,790.3 444.3,789.0 449.5,787.0C452.2,785.9 458.2,784.6 462.8,784.0C468.2,783.4 475.9,781.3 484.8,778.1C492.3,775.3 500.3,772.8 502.5,772.4C504.7,772.1 509.0,770.5 512.0,768.9C515.0,767.4 520.1,765.1 523.3,764.0C526.4,762.8 530.3,760.8 531.8,759.5C533.4,758.2 536.5,756.4 538.8,755.4C541.4,754.4 545.1,751.5 548.4,747.9C551.6,744.3 554.5,742.0 555.8,742.0C556.9,742.0 559.8,740.3 562.2,738.2C566.6,734.5 573.6,731.4 589.0,726.5C601.1,722.6 622.3,711.5 633.5,703.1C635.7,701.5 640.0,698.6 643.1,696.8C653.8,690.3 676.7,668.7 683.2,659.0C685.2,656.0 689.1,651.0 691.8,648.0C694.5,645.0 698.2,639.9 699.9,636.8C701.7,633.6 703.6,630.8 704.0,630.5C704.4,630.2 706.2,626.5 708.0,622.2C709.7,618.0 713.2,610.2 715.7,605.0C720.3,595.6 725.3,577.0 726.9,564.0C727.3,561.0 728.1,557.6 728.7,556.5C729.3,555.4 730.0,550.5 730.3,545.5C730.6,540.5 731.4,532.3 732.0,527.1C734.1,507.7 732.7,448.2 729.4,423.5C728.6,417.4 727.5,406.4 727.0,399.0C726.4,391.6 724.9,379.9 723.6,373.0C722.2,366.1 720.7,357.6 720.1,354.0C717.1,336.6 715.9,331.1 714.5,327.7C713.7,325.7 713.0,322.7 713.0,321.1C713.0,319.4 711.8,315.0 710.4,311.3C709.0,307.5 707.4,302.0 706.8,299.0C706.3,296.0 704.7,291.5 703.4,289.0C702.1,286.6 701.0,283.8 701.0,283.0C701.0,280.9 692.3,257.5 690.5,254.6C689.8,253.5 688.9,250.9 688.5,249.0C687.8,245.8 677.8,223.9 671.4,211.5C670.0,208.8 666.3,201.6 663.1,195.5C660.0,189.4 656.7,183.4 655.7,182.0C648.0,171.0 638.7,156.6 635.6,150.9C634.3,148.4 631.2,144.0 628.8,141.0C623.0,133.9 617.1,126.0 611.0,117.3C608.2,113.3 605.6,110.0 605.1,110.0C604.7,110.0 602.0,107.1 599.1,103.6C587.2,88.9 558.4,61.8 544.0,51.8C540.3,49.1 537.0,46.3 536.6,45.5C535.1,41.5 500.6,22.0 486.1,16.9C468.2,10.6 444.9,8.3 430.9,11.4C426.8,12.3 419.9,13.5 415.6,14.1C411.2,14.7 404.7,16.3 401.1,17.6C397.5,19.0 390.9,21.3 386.5,22.7C382.1,24.1 375.2,27.0 371.2,29.1C367.1,31.3 363.2,33.0 362.5,33.0C361.8,33.0 358.1,35.1 354.3,37.6C350.6,40.2 345.6,43.1 343.3,44.1C341.0,45.1 335.7,49.0 331.5,52.9C327.4,56.8 322.3,61.2 320.2,62.7C318.2,64.2 310.4,71.3 303.0,78.4C284.3,96.5 277.4,102.7 273.0,105.5C271.0,106.8 268.4,108.9 267.4,110.2C265.4,112.7 240.7,126.6 233.0,129.6C230.5,130.6 227.6,131.9 226.5,132.7C225.4,133.4 222.9,134.0 220.9,134.0C218.8,134.0 215.0,135.1 212.3,136.4C202.9,141.1 197.3,141.5 185.2,138.5C177.7,136.6 172.2,134.5 166.9,131.4C162.7,129.0 158.7,127.0 157.9,127.0C157.1,127.0 153.8,125.0 150.5,122.5C147.2,120.0 141.8,116.6 138.5,114.8C135.2,113.1 130.9,110.4 129.0,108.9C127.1,107.3 123.5,105.4 121.0,104.5C118.5,103.6 114.9,101.8 113.0,100.5C109.8,98.3 105.2,97.3 87.1,94.6C83.3,94.0 68.1,96.6 62.4,98.7C54.8,101.7 46.5,107.5 40.3,114.6C34.4,121.2 20.0,146.3 20.0,150.0C20.0,151.1 18.9,154.7 17.5,158.0C16.1,161.3 15.0,165.2 15.0,166.8C15.0,168.4 14.4,171.5 13.7,173.6C12.2,177.8 10.9,188.1 10.5,200.0C9.9,214.5 11.9,256.3 13.5,262.0C14.3,265.0 15.0,268.9 15.0,270.8C15.0,272.6 15.9,275.8 17.0,278.0C18.1,280.2 19.0,283.7 19.0,286.0C19.0,288.2 19.9,292.6 20.9,295.7C22.0,298.9 23.4,304.1 24.0,307.3C25.4,314.1 29.8,327.2 39.3,352.0C43.1,362.0 63.4,402.4 66.2,405.8C67.0,406.7 69.6,411.0 71.9,415.3C75.5,422.0 83.9,435.3 88.4,441.5C89.2,442.6 90.4,447.2 90.9,451.8C91.5,456.3 92.4,460.8 92.9,461.8C93.4,462.7 94.1,466.9 94.4,471.0C94.8,475.1 96.0,484.4 97.2,491.7C99.1,503.8 99.2,505.9 98.0,519.2C95.7,546.2 95.2,550.5 93.7,557.1C92.8,560.8 91.8,566.9 91.5,570.6C91.1,574.4 90.2,580.2 89.4,583.5C88.2,588.3 88.0,595.7 88.2,621.5C88.6,656.9 89.0,660.2 95.5,675.0C97.3,679.1 99.1,684.5 99.5,687.0C100.4,692.3 102.1,695.8 111.2,711.0C120.6,726.6 124.2,731.1 140.8,747.6C154.0,760.8 156.0,762.4 166.8,768.3C182.7,777.0 196.1,782.9 202.9,784.1C206.0,784.7 209.9,786.0 211.6,787.1C213.3,788.1 216.5,789.0 218.7,789.0C220.8,789.0 225.0,789.9 228.0,790.9C231.1,792.0 237.9,793.1 243.5,793.5C249.0,793.9 255.1,794.6 257.0,795.2C265.8,797.7 312.4,798.3 362.5,796.5Z  M275.0,773.9C270.9,773.6 266.4,772.8 265.1,772.1C263.3,771.1 259.8,770.9 252.1,771.3C242.6,771.7 240.9,771.5 235.8,769.4C232.6,768.1 228.3,767.0 226.1,767.0C220.0,767.0 204.5,762.2 195.6,757.5C191.1,755.1 186.1,752.9 184.4,752.6C182.6,752.2 179.4,750.3 177.2,748.4C174.9,746.5 171.5,744.3 169.6,743.5C167.6,742.6 165.4,740.7 164.5,739.1C163.7,737.5 162.1,735.9 161.1,735.5C156.2,734.0 129.0,700.7 129.0,696.3C129.0,695.7 127.7,693.6 126.0,691.5C124.4,689.5 122.8,686.1 122.4,684.1C122.0,682.1 120.7,678.5 119.5,676.0C114.4,665.6 108.9,638.5 109.0,623.3C109.0,611.7 110.6,598.7 112.4,595.2C113.6,592.9 113.6,593.0 117.0,597.7C118.8,600.3 121.0,603.1 121.8,603.8C124.4,605.8 130.3,605.2 134.0,602.5C138.7,599.1 140.0,599.3 145.4,604.6C149.5,608.7 150.4,609.2 153.2,608.6C159.6,607.3 162.3,603.0 164.0,591.2C166.6,573.9 161.8,563.0 153.5,566.8C151.5,567.7 144.3,577.4 142.6,581.4C141.6,583.7 139.0,578.5 139.0,574.2C139.0,569.2 134.7,564.0 130.5,564.0C126.7,564.0 122.1,568.6 121.4,573.0C121.0,575.1 119.9,578.2 118.9,579.9C114.2,587.7 111.1,580.1 113.6,566.4C114.4,561.5 115.8,553.5 116.5,548.5C117.3,543.5 118.3,537.0 118.8,534.0C121.2,520.6 119.6,486.4 116.0,470.0C113.7,459.8 112.0,449.6 112.0,446.5C112.0,444.6 111.5,441.9 110.9,440.3C107.9,432.6 106.6,402.7 108.9,394.4C109.5,392.2 110.9,389.5 112.0,388.5C114.6,386.2 117.5,387.5 124.0,394.1C128.5,398.7 142.1,406.6 149.5,409.0C151.7,409.7 154.6,411.1 156.0,412.1C157.4,413.2 160.5,414.4 163.0,414.9C173.7,417.1 182.0,419.1 184.4,420.0C188.9,421.7 205.7,424.0 213.3,424.0C220.6,424.0 220.7,424.0 225.3,428.4C227.9,430.8 233.9,434.8 238.7,437.3C243.6,439.8 248.8,443.3 250.5,445.0C253.9,448.6 263.4,453.4 265.4,452.7C268.8,451.4 272.5,444.7 272.5,439.9C272.5,434.0 270.1,430.6 263.4,427.0C257.7,423.9 255.3,420.3 254.3,413.4C253.8,409.2 252.8,407.4 247.5,401.5C232.6,384.8 227.9,366.2 241.4,377.9C244.0,380.2 246.6,382.0 247.1,382.0C247.6,382.0 250.2,384.0 252.8,386.4C258.2,391.4 266.7,397.0 268.9,397.0C269.8,397.0 273.0,398.6 276.2,400.5C279.3,402.5 286.2,405.6 291.4,407.5C296.7,409.4 302.8,411.9 304.9,412.9C309.4,415.2 320.0,416.9 335.7,417.8C341.9,418.2 347.4,419.0 348.0,419.6C349.9,421.5 348.7,424.3 345.0,426.7C341.9,428.8 337.2,432.3 329.2,438.7C326.7,440.7 326.5,441.3 326.5,448.8C326.5,458.8 328.0,461.0 334.8,461.0C338.7,461.0 340.3,460.3 346.4,455.7C350.3,452.8 356.8,448.3 360.8,445.6C369.3,440.0 373.0,435.6 373.7,430.1C374.2,426.6 373.8,425.8 370.0,421.6C365.7,417.0 365.7,417.0 366.4,410.0C367.0,403.0 367.0,403.0 363.2,398.7C353.5,388.1 347.9,373.6 350.6,366.6C351.8,363.5 357.5,364.6 361.8,368.8C371.4,378.1 383.7,386.7 392.6,390.2C394.9,391.1 398.9,393.2 401.5,394.9C404.1,396.5 407.6,398.2 409.4,398.6C411.1,398.9 414.2,400.1 416.3,401.2C418.4,402.3 423.5,404.0 427.5,405.0C431.6,406.0 436.2,407.6 437.9,408.4C439.5,409.3 443.7,410.4 447.2,410.9C450.7,411.4 454.8,412.3 456.4,413.0C458.1,413.6 465.9,414.5 473.9,415.0C489.9,415.9 493.5,415.2 496.3,410.8C499.8,405.5 499.4,402.2 494.0,391.0C491.3,385.2 489.0,379.7 489.0,378.8C489.0,377.8 488.1,374.8 487.0,372.1C484.5,365.6 483.9,344.7 486.2,342.4C492.5,336.1 512.4,358.0 531.4,392.0C534.6,397.8 539.0,405.4 541.1,409.0C545.9,417.1 554.6,436.6 555.9,441.7C556.4,443.8 558.6,449.3 560.8,454.0C563.1,458.7 565.4,464.6 565.9,467.0C566.5,469.5 568.6,475.8 570.5,481.0C572.5,486.2 574.7,492.5 575.5,495.0C576.2,497.5 577.5,501.3 578.4,503.5C579.2,505.7 579.9,509.1 580.0,511.0C580.0,512.9 580.9,516.2 582.0,518.3C583.1,520.4 584.5,525.5 585.1,529.8C585.7,534.0 587.9,545.1 590.1,554.5C594.0,570.9 594.1,572.0 593.6,584.5C592.8,604.9 591.4,620.8 589.5,630.0C584.5,654.8 583.6,658.7 581.5,662.9C580.3,665.4 578.7,669.7 578.1,672.5C577.4,675.2 574.9,680.4 572.6,684.0C570.2,687.6 566.1,694.5 563.4,699.4C558.4,708.5 550.7,717.2 539.0,726.9C534.4,730.8 504.5,748.0 502.4,748.0C502.1,748.0 498.7,749.4 494.8,751.1C490.9,752.8 483.9,754.8 479.3,755.6C474.7,756.3 470.0,757.6 468.8,758.5C467.5,759.3 464.5,760.0 462.0,760.0C459.5,760.1 455.7,760.8 453.5,761.6C448.3,763.6 441.8,764.8 429.5,766.0C424.0,766.5 417.5,767.4 415.0,768.0C412.5,768.5 402.9,769.5 393.5,770.0C373.3,771.1 368.4,771.5 352.0,772.9C337.8,774.1 286.4,774.8 275.0,773.9Z  M596.1,695.1C593.3,692.3 593.4,691.3 597.4,682.8C602.0,673.0 605.0,664.9 605.0,662.4C605.0,661.3 605.7,658.0 606.5,655.0C608.4,648.0 611.3,633.5 613.7,619.5C616.7,601.2 616.0,571.9 612.1,552.2C610.4,543.8 609.0,536.0 609.0,535.0C609.0,533.9 608.1,530.4 607.1,527.3C604.9,520.6 602.2,509.6 601.0,502.8C600.5,500.3 598.9,495.3 597.5,491.8C596.0,488.4 593.9,482.6 592.9,479.0C589.5,467.1 582.0,445.7 580.0,442.4C579.0,440.5 577.4,436.7 576.5,433.8C575.7,430.9 573.9,427.0 572.6,425.0C571.4,423.1 569.3,418.6 568.1,415.0C567.0,411.4 563.4,404.0 560.3,398.5C557.2,393.0 553.4,386.0 551.8,383.0C550.2,380.0 547.5,376.1 545.9,374.3C544.3,372.4 543.0,370.4 543.0,369.8C543.0,369.2 541.3,366.4 539.1,363.6C537.0,360.8 534.5,357.1 533.5,355.5C532.5,353.9 529.5,350.2 526.9,347.5C524.3,344.8 520.0,339.3 517.3,335.4C514.7,331.4 510.6,326.7 508.3,324.9C506.0,323.0 500.1,318.1 495.3,314.0C477.1,298.3 459.1,288.0 442.8,283.9C440.8,283.4 436.8,282.1 434.0,281.0C431.2,279.9 427.4,279.0 425.6,279.0C423.7,279.0 420.5,278.3 418.4,277.4C416.1,276.4 409.7,275.4 403.0,274.9C396.7,274.5 389.5,273.4 387.1,272.6C383.8,271.4 378.6,271.0 365.1,271.0C355.4,271.0 342.9,270.3 337.2,269.6C331.2,268.8 325.5,268.6 323.4,269.0C321.2,269.5 318.0,269.3 314.3,268.3C310.9,267.4 306.6,267.1 303.6,267.4C300.8,267.7 288.8,268.4 277.0,269.0C265.2,269.6 253.3,270.5 250.7,271.0C248.1,271.6 237.2,272.0 226.7,272.0C211.8,272.0 206.1,272.4 201.5,273.7C198.2,274.6 192.8,275.6 189.5,276.0C183.5,276.7 176.5,279.2 167.9,283.6C165.3,284.9 162.6,286.0 161.8,286.0C159.4,286.0 146.4,294.6 137.7,301.9C117.7,318.7 94.4,356.2 91.5,376.0C90.6,382.4 87.2,389.0 85.0,389.0C82.3,389.0 77.3,384.4 76.5,381.3C76.2,379.7 73.0,372.6 69.5,365.5C66.1,358.4 62.8,350.9 62.2,349.0C61.6,347.1 59.5,341.7 57.5,337.0C52.9,326.4 49.5,316.7 48.6,311.5C48.2,309.4 47.0,305.9 45.9,303.9C44.9,301.9 43.8,298.2 43.4,295.8C43.0,293.5 41.6,289.6 40.3,287.3C38.1,283.5 37.9,282.3 38.5,276.8C39.0,271.7 38.8,269.7 37.1,265.9C35.8,262.9 34.7,257.4 34.0,249.4C33.5,242.9 32.5,234.3 31.9,230.3C30.5,220.7 31.7,199.3 34.1,190.6C37.4,178.2 44.5,171.1 59.9,164.6C76.4,157.7 92.6,158.8 111.4,168.1C128.7,176.7 142.3,183.9 146.2,186.5C148.3,187.9 152.1,189.9 154.8,190.9C157.4,191.9 161.7,194.0 164.4,195.4C167.1,196.8 170.1,198.0 171.2,198.0C172.2,198.0 174.8,198.9 177.0,200.0C194.7,209.0 230.9,212.6 249.0,207.1C258.5,204.2 276.0,195.6 287.0,188.5C292.7,184.8 302.1,176.5 316.0,163.1C327.3,152.1 338.3,141.7 340.5,140.0C342.7,138.3 348.1,133.4 352.5,129.1C363.4,118.5 377.6,107.2 382.8,104.9C385.2,103.9 390.2,101.2 393.9,99.0C401.1,94.8 400.9,94.9 428.0,91.9C438.6,90.7 450.8,91.3 459.0,93.5C462.0,94.3 466.1,95.0 468.0,95.0C469.9,95.0 476.0,96.6 481.5,98.6C487.0,100.6 493.3,102.6 495.5,103.2C503.4,105.2 517.9,111.2 523.0,114.6C524.9,115.8 529.1,117.8 532.2,119.0C539.6,121.7 550.2,127.6 556.3,132.3C559.0,134.3 561.6,136.0 562.2,136.0C565.7,136.0 590.0,157.0 603.5,171.7C609.9,178.7 616.9,186.3 618.9,188.5C621.0,190.7 624.5,195.2 626.8,198.5C635.0,210.2 638.1,214.4 641.3,218.0C643.1,219.9 646.1,224.4 648.0,227.9C649.9,231.4 653.1,236.1 655.0,238.4C659.3,243.3 661.4,246.5 665.5,254.5C667.2,257.8 669.4,261.9 670.2,263.5C674.7,271.8 690.4,319.9 691.4,328.0C691.7,331.0 692.9,336.4 694.0,339.8C695.1,343.3 696.0,347.7 696.0,349.6C696.0,351.5 696.9,356.3 697.9,360.3C699.0,364.2 700.3,370.9 700.9,375.0C701.4,379.1 702.8,387.9 703.9,394.5C705.1,401.1 706.0,409.0 706.0,412.0C706.0,418.3 708.5,448.3 710.1,461.0C712.2,476.9 712.4,500.5 710.6,511.6C709.7,517.2 709.0,525.1 709.0,529.2C709.0,533.4 708.5,539.2 708.0,542.1C707.4,545.1 706.5,550.6 706.0,554.5C705.5,558.4 704.2,564.4 703.1,568.0C699.3,580.7 696.1,591.5 695.4,594.0C695.1,595.4 693.0,599.5 690.9,603.1C688.7,606.7 687.0,610.0 687.0,610.6C687.0,612.1 681.0,623.2 678.1,627.0C676.7,628.9 674.1,632.6 672.5,635.1C668.2,641.9 647.4,664.5 642.7,667.6C640.5,669.1 636.8,672.0 634.6,674.2C632.3,676.3 628.5,679.3 626.0,680.7C623.5,682.1 619.2,684.9 616.5,687.0C604.9,695.6 599.0,698.0 596.1,695.1Z  M281.3,686.1C295.8,685.2 297.6,684.3 300.6,676.4C302.1,672.4 302.1,671.9 300.4,668.3C297.7,663.0 294.5,662.1 276.2,662.1C258.8,662.0 255.1,662.9 252.5,668.1C250.4,672.1 251.0,679.2 253.6,682.2C257.9,687.0 260.7,687.4 281.3,686.1Z  M305.0,640.5C319.4,638.4 321.8,637.6 327.2,633.3C332.6,629.0 335.0,624.7 335.0,619.7C335.0,615.9 332.4,610.4 330.1,609.5C328.3,608.8 321.2,610.8 317.4,613.1C311.6,616.6 306.6,615.7 300.6,610.0C293.7,603.5 289.2,602.7 280.7,606.4C273.8,609.5 273.0,609.6 268.0,607.0C265.3,605.6 262.1,605.0 257.5,605.0C251.2,605.0 250.8,605.2 246.5,609.1C241.2,614.0 238.5,620.8 239.6,626.7C240.7,632.9 244.8,640.0 248.0,641.4C252.1,643.1 291.4,642.5 305.0,640.5Z  M430.9,610.0C433.0,609.0 436.1,606.4 437.9,604.3C441.0,600.5 441.0,600.5 442.8,602.9C447.2,608.9 449.9,611.0 453.2,611.0C457.5,611.0 462.6,607.8 465.1,603.5C467.6,599.2 467.3,599.2 472.3,603.5C477.6,608.0 479.3,607.9 484.7,602.6L489.1,598.1L488.5,584.3C487.8,570.5 487.8,570.5 484.3,567.2C482.3,565.5 479.8,564.0 478.7,564.0C475.0,564.0 470.2,567.1 468.5,570.6C466.2,575.5 464.4,575.9 461.1,572.2C458.0,568.9 452.0,566.7 449.0,567.8C448.0,568.2 445.8,570.4 444.1,572.8C440.1,578.2 437.8,578.2 434.5,573.0C431.6,568.5 428.4,567.2 424.4,569.2C418.9,571.8 417.8,574.7 416.9,588.9C415.9,603.0 416.1,604.2 420.8,609.2C423.9,612.5 425.8,612.7 430.9,610.0Z  M311.6,571.4C315.7,569.5 318.0,565.5 318.0,560.7C318.0,557.7 317.1,556.4 311.9,551.6C303.5,543.8 301.6,542.6 297.9,543.4C296.3,543.7 293.0,543.4 290.6,542.8C286.7,541.8 286.0,541.9 283.1,543.9C277.0,548.2 275.3,555.7 279.0,561.7C281.1,565.1 285.7,567.0 292.2,567.0C294.2,567.0 296.2,567.5 296.6,568.1C297.7,570.0 303.4,573.0 305.8,573.0C307.1,573.0 309.7,572.3 311.6,571.4Z  M223.3,535.4C232.6,530.7 237.9,519.6 236.5,507.5C234.6,489.5 231.1,480.3 223.0,471.9C220.5,469.4 217.7,466.0 216.6,464.5C212.8,458.9 193.3,453.6 183.3,455.5C177.5,456.6 164.4,463.8 161.6,467.5C158.9,471.0 158.9,471.0 150.9,471.0C143.7,471.0 142.7,471.3 140.5,473.5C136.3,477.6 138.2,486.5 143.8,489.4C146.8,491.0 148.5,494.6 147.4,497.4C147.1,498.2 144.4,500.0 141.5,501.4C136.8,503.5 136.0,504.3 135.0,507.9C133.8,512.3 134.8,518.1 137.2,521.2C138.7,522.9 153.7,527.0 158.9,527.0C161.0,527.0 163.6,526.0 165.6,524.5C168.9,522.0 168.9,522.0 168.8,508.7C168.6,494.0 168.9,492.9 175.1,484.7C178.6,479.9 180.1,478.7 184.5,477.4C193.4,474.6 195.3,477.3 190.2,485.8C187.6,490.3 187.5,491.1 187.5,503.5C187.5,517.9 188.6,521.4 195.5,529.3C201.5,536.2 215.6,539.2 223.3,535.4Z  M446.0,533.9C454.0,529.1 458.0,523.6 458.0,517.4C458.0,515.4 458.5,512.1 459.1,510.1C460.0,507.2 459.8,504.9 458.1,498.1C456.9,493.5 456.0,489.0 456.0,488.1C456.0,485.9 450.3,475.3 446.6,470.6C440.9,463.4 436.6,460.1 429.0,456.9C421.5,453.8 421.4,453.8 409.5,454.5C395.8,455.2 395.6,455.3 387.1,463.4C380.8,469.5 380.8,469.5 372.8,469.3C365.2,469.0 364.7,469.1 361.9,471.9C357.5,476.4 357.8,481.0 363.0,486.1C368.6,491.7 368.5,494.9 362.4,499.0C354.4,504.6 353.7,513.9 360.9,520.4C362.8,522.2 365.0,522.7 376.2,524.6C381.5,525.5 386.4,524.3 389.3,521.4C391.8,518.9 391.9,518.7 391.5,506.2C391.0,491.0 392.1,487.9 400.7,480.0C406.3,474.9 409.7,473.3 412.6,474.4C414.5,475.1 414.4,476.1 410.9,491.9C407.8,506.0 408.9,514.1 414.8,523.2C419.3,530.1 420.9,531.4 428.4,534.1C435.4,536.5 441.7,536.5 446.0,533.9Z  M185.0,400.0C183.1,398.9 177.0,396.6 171.5,394.9C153.0,389.1 134.8,379.8 128.3,372.8C122.2,366.3 121.5,354.0 126.9,347.7C128.4,345.9 132.1,341.1 135.2,337.0C145.1,323.5 158.0,312.6 173.0,305.0C187.2,297.9 193.5,296.1 207.3,295.0C214.0,294.4 220.4,293.8 221.5,293.5C222.6,293.3 239.7,292.4 259.5,291.5C297.0,290.0 339.4,290.2 358.0,292.0C363.8,292.6 373.0,293.5 378.5,294.0C399.2,295.9 405.6,296.8 409.0,298.3C410.9,299.1 417.9,300.6 424.5,301.5C433.8,302.9 437.5,303.9 441.1,306.0C443.7,307.5 447.5,309.3 449.6,310.0C456.8,312.4 467.8,318.1 468.5,319.7C468.8,320.7 467.8,323.9 466.1,327.5C459.4,340.7 459.6,352.2 467.2,378.6C470.3,389.2 469.5,390.0 457.6,390.0C449.4,390.0 447.5,389.6 441.7,387.0C438.1,385.4 432.3,383.4 428.8,382.6C419.7,380.6 411.7,377.5 407.3,374.5C405.2,373.1 401.9,371.5 399.9,371.0C397.9,370.4 393.3,367.9 389.6,365.2C386.0,362.6 378.2,357.1 372.4,353.0C366.6,348.9 358.1,342.0 353.7,337.8C343.7,328.2 341.6,327.8 335.1,334.4C331.8,337.8 330.4,340.3 328.8,345.6C325.6,356.9 325.5,362.2 328.4,374.7C332.7,393.2 331.7,397.6 324.0,395.0C321.9,394.3 318.7,394.0 316.9,394.4C314.8,394.8 312.4,394.4 309.6,393.1C307.4,392.1 302.1,389.6 297.9,387.6C293.7,385.7 287.9,383.2 284.9,382.0C281.9,380.9 277.7,378.9 275.5,377.5C273.3,376.2 268.4,373.5 264.5,371.5C260.6,369.6 254.6,365.3 251.0,362.1C247.4,358.8 240.9,352.7 236.4,348.5C232.0,344.4 228.0,341.0 227.5,341.0C227.0,341.0 224.9,339.4 222.9,337.4C217.7,332.3 210.5,331.4 206.6,335.3C204.1,337.8 204.0,338.4 204.0,348.7C204.0,358.3 204.4,361.1 208.0,373.5C210.2,381.2 212.9,388.7 214.0,390.1C216.3,393.3 217.3,397.1 216.3,398.6C215.8,399.2 211.2,400.0 206.0,400.4C200.8,400.7 194.7,401.2 192.5,401.5C189.6,401.9 187.5,401.4 185.0,400.0Z  M210.5,188.0C207.6,186.4 204.9,185.8 200.8,185.9C193.8,186.0 191.0,185.0 184.5,180.1C181.7,178.0 178.3,175.9 177.0,175.5C171.1,173.7 158.4,167.7 153.2,164.1C146.7,159.7 133.9,153.2 126.5,150.5C123.8,149.4 119.9,147.6 118.0,146.3C116.1,145.0 113.7,144.0 112.7,144.0C111.7,144.0 109.5,143.2 107.7,142.3C105.8,141.2 101.1,140.3 96.0,139.9C91.3,139.6 85.4,138.7 82.8,138.0C78.9,136.8 77.2,136.8 73.8,137.8C66.2,140.0 52.3,142.3 50.6,141.7C47.6,140.5 49.0,137.1 55.1,130.5C59.3,126.0 63.3,123.0 67.8,120.8C74.2,117.6 74.9,117.5 86.5,117.5C98.5,117.6 98.5,117.6 108.0,122.3C125.0,130.9 129.5,133.3 132.0,135.2C138.8,140.5 164.8,154.1 174.3,157.5C183.0,160.6 195.2,161.6 205.5,160.0C209.9,159.4 216.5,158.5 220.2,158.0C224.3,157.5 228.6,156.3 231.2,154.8C233.6,153.4 238.0,151.5 241.0,150.5C244.0,149.6 248.5,147.5 251.0,146.0C253.5,144.5 257.1,142.7 259.1,142.1C261.1,141.4 263.6,140.0 264.6,138.9C265.6,137.8 268.7,135.8 271.5,134.5C274.2,133.2 279.5,129.5 283.2,126.3C286.9,123.1 293.8,117.1 298.6,113.0C303.4,108.9 311.4,101.9 316.3,97.5C343.8,72.7 352.1,65.8 359.0,61.9C382.9,48.6 388.7,45.7 393.5,45.1C396.2,44.7 399.7,43.6 401.1,42.7C404.4,40.5 416.5,37.0 420.6,37.0C422.3,37.0 427.3,35.8 431.6,34.4C437.2,32.6 440.7,32.0 443.5,32.4C445.7,32.7 451.8,33.4 457.1,34.0C469.7,35.3 483.0,39.2 491.0,44.0C494.6,46.2 499.4,48.6 501.7,49.4C506.0,50.9 519.8,59.7 526.0,64.8C527.9,66.4 531.5,69.0 533.9,70.5C536.4,72.0 541.6,76.2 545.5,79.9C549.4,83.5 558.4,91.6 565.3,97.9C574.1,105.8 578.9,110.9 581.0,114.7C585.5,122.7 584.8,122.8 574.5,116.0C571.2,113.8 566.0,110.9 563.0,109.4C560.0,108.0 555.9,105.8 553.9,104.4C552.0,103.1 546.3,100.4 541.4,98.4C536.5,96.5 529.6,93.4 526.0,91.6C518.3,87.6 508.1,83.5 502.5,82.1C496.8,80.7 489.3,78.1 483.2,75.4C479.9,73.9 476.1,73.0 472.9,73.0C470.1,73.0 465.8,72.1 463.1,71.0C458.7,69.1 456.8,69.0 434.5,69.3C416.0,69.6 409.6,70.0 406.5,71.2C404.3,72.1 400.2,73.2 397.5,73.7C389.2,75.4 376.9,80.8 367.9,86.8C353.9,96.1 351.0,98.3 342.9,106.2C310.8,137.2 291.4,155.4 288.1,157.5C286.1,158.9 283.4,161.4 282.1,163.0C277.3,169.6 252.2,183.9 242.9,185.5C240.6,185.9 237.2,186.9 235.4,187.6C233.5,188.4 228.1,189.3 223.3,189.6C215.5,190.1 214.0,189.9 210.5,188.0Z"/></symbol></svg>
+<div class="wrap">
+
+  <div class="top">
+    <span class="brand"><svg class="logo"><use href="#wk-logo"/></svg>watanabe kitchen</span>
+    <a id="igTop" href="#">@watanabe_kitchen</a>
+  </div>
+
+  <div class="hero">
+    <div class="sticker" aria-hidden="true"><svg class="logo"><use href="#wk-logo"/></svg></div>
+    <h1>home-made japanese bentos</h1>
+  </div>
+
+  <div class="bulletin" id="bulletin"></div>
+  <div class="paused" id="paused"></div>
+
+  <div id="tabanchor"></div>
+  <nav class="tabbar" id="tabbar" aria-label="Sections">
+    <a href="#order">order</a>
+    <a href="#menu">menu</a>
+    <a href="#about">about</a>
+    <a href="#sourcing">sourcing</a>
+    <a href="#pricing">pricing</a>
+    <a href="#tins">tins</a>
+  </nav>
+
+  <!-- ================= ORDER ================= -->
+  <section class="view" id="v-order">
+    <div class="stamps" style="margin-top:22px">
+      <span class="stamp">arts district, la</span>
+      <span class="stamp">reusable tins</span>
+      <span class="stamp">delivered by hand</span>
+    </div>
+    <ul class="pitch">
+      <li><span id="pitchPrice"></span></li>
+      <li><span>Vegan, vegetarian, allergies — tell Niki and she'll build the box around it. <a class="menulink" href="#menu">See this week's menu →</a></span></li>
+      <li><span>Pick up at <b id="pickupAddr"></b>, or have it walked to your door.</span></li>
+    </ul>
+
+    <form id="f" novalidate>
+      <section class="step">
+        <h2>1 · pick a day</h2>
+        <p class="hint">Niki confirms every order by text, usually same day.</p>
+        <div class="chips" id="days"></div>
+        <div class="slots" id="slotsWrap">
+          <p class="lbl">Delivery / pickup window</p>
+          <div class="chips" id="slots"></div>
+        </div>
+      </section>
+
+      <section class="step">
+        <h2>2 · how many bentos</h2>
+        <div class="qty">
+          <button type="button" id="minus" aria-label="One fewer">−</button>
+          <output id="qty">1</output>
+          <span class="feeds" id="feeds">feeds 2</span>
+          <button type="button" id="plus" aria-label="One more">+</button>
+        </div>
+      </section>
+
+      <section class="step">
+        <h2>3 · how it eats</h2>
+        <p class="hint">Pick one, then add anything Niki should know.</p>
+        <div class="chips" id="diet"></div>
+        <label class="f" for="allergy">Allergies or dislikes</label>
+        <input class="t" id="allergy" placeholder="e.g. no shellfish, no mushrooms">
+      </section>
+
+      <section class="step">
+        <h2>4 · get it to you</h2>
+        <div class="chips" id="handoff"></div>
+        <div class="cond" id="whereWrap">
+          <label class="f" for="where">Building &amp; unit</label>
+          <input class="t" id="where" placeholder="e.g. Barker Block, #312">
+        </div>
+        <div id="tinsWrap">
+          <label class="f">Containers · <a class="menulink" href="#tins">how tin drop works</a></label>
+          <div class="chips" id="tins"></div>
+        </div>
+      </section>
+
+      <section class="step">
+        <h2>5 · you</h2>
+        <div class="row">
+          <div>
+            <label class="f" for="name">Name</label>
+            <input class="t" id="name" autocomplete="name">
+          </div>
+          <div>
+            <label class="f" for="phone">Phone</label>
+            <input class="t" id="phone" type="tel" autocomplete="tel" inputmode="tel">
+          </div>
+        </div>
+        <label class="f">Paying with</label>
+        <div class="chips" id="pay"></div>
+        <label class="f" for="notes">Anything else</label>
+        <textarea id="notes" placeholder="Celebrating something? Want it a little earlier?"></textarea>
+      </section>
+
+      <div class="ticket">
+        <h3>your order</h3>
+        <pre id="preview"></pre>
+        <div class="total"><span>Total, paid at handoff</span><b id="total"></b></div>
+        <a class="btn primary" id="send" href="#">Text this order to Niki</a>
+        <button type="button" class="btn ghost" id="copy">Copy order</button>
+        <p class="missing" id="missing"></p>
+        <p class="small">Tapping “Text this order” opens your messages with everything filled in — just hit send. If it doesn't open, copy the order and text it to <b class="numText"></b>.</p>
+      </div>
+    </form>
+  </section>
+
+  <!-- ================= MENU ================= -->
+  <section class="view" id="v-menu">
+    <h2 class="page">this week</h2>
+    <div class="menuhead"><span id="menuWeek"></span></div>
+    <div id="menuImgWrap"></div>
+    <p class="body" id="menuNote" style="font-size:15px;opacity:.9;margin:-6px 0 18px"></p>
+    <p class="lbl" style="font-size:13px;text-transform:uppercase;letter-spacing:.06em;opacity:.85;margin:0 0 8px">Show me what works for</p>
+    <div class="filters" id="filters"></div>
+    <p class="filtnote" id="filtnote"></p>
+    <ul class="dishes" id="dishes"></ul>
+    <a class="btn" href="#order" style="background:var(--cream);color:var(--brown-d);margin-top:18px">Order this week's box</a>
+  </section>
+
+  <!-- ================= TEXT PAGES ================= -->
+  <section class="view" id="v-about"></section>
+  <section class="view" id="v-sourcing"></section>
+  <section class="view" id="v-pricing"></section>
+  <section class="view" id="v-tins"></section>
+
+  <!-- ================= TEAR-OFF TABS (all views) ================= -->
+  <section class="tear">
+    <h3>take a tab</h3>
+    <p class="hint">Pull one off to get Niki's number and the weekly menu.</p>
+    <div class="flyer-edge">* made by hand with love in the arts district, la</div>
+    <div class="tabs" id="tabs"></div>
+    <div class="got" id="got">
+      <b class="big">you've got a tab!</b>
+      <span>Text Niki to get the weekly menu and open days.</span>
+      <div class="row2">
+        <a class="btn primary" id="join" href="#">Text Niki</a>
+        <button type="button" class="btn ghost" id="copyNum">Copy number</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    * made by hand with love in the arts district, la<br>
+    <a id="igBottom" href="#">@watanabe_kitchen</a> · text <span class="numText"></span>
+    <div class="permit" id="permit"></div>
+    <div id="updated" style="margin-top:6px;opacity:.7;font-size:12px"></div>
+  </footer>
+</div>
+<div class="lightbox" id="lightbox" role="dialog" aria-label="Menu"><button type="button" id="lbClose">Close</button><img id="lbImg" alt="This week's menu"></div>
+<div class="toast" id="toast">Copied</div>
+<script>
+/* ==================================================================
+   Watanabe Kitchen order page
+   Everything Niki changes (days, time slots, menu, bulletin, page text)
+   lives in settings.json, written by Kitchen Controls. Nothing to edit here.
+   ================================================================== */
+const FALLBACK = {"_about": "Edited by Kitchen Controls. The order page reads this file.", "updated": "2026-12-06T18:30:00-08:00", "site": {"phone": "+12133490834", "phonePretty": "213.349.0834", "instagram": "watanabe_kitchen", "price": 100, "maxPerOrder": 4, "pickupAddress": "1330 Factory Pl", "payments": ["Venmo", "Zelle", "Cash"], "permitNumber": ""}, "bulletin": "Sample bulletin: Winter menu starts this week — yuzu everything 🍋", "pause": {"on": false, "until": "", "note": ""}, "schedule": {"slotOptions": ["11 AM–1 PM", "12–2 PM", "5–7 PM", "7–8:30 PM"], "leadDays": 1, "daysAhead": 14, "days": {"2026-12-07": {"open": true, "slots": ["12–2 PM", "5–7 PM"], "soldOut": false}, "2026-12-08": {"open": true, "slots": ["12–2 PM", "5–7 PM"], "soldOut": false}, "2026-12-09": {"open": true, "slots": ["5–7 PM"], "soldOut": true}, "2026-12-10": {"open": true, "slots": ["12–2 PM", "5–7 PM"], "soldOut": false}, "2026-12-11": {"open": true, "slots": ["12–2 PM", "5–7 PM"], "soldOut": false}, "2026-12-14": {"open": true, "slots": ["12–2 PM", "5–7 PM"], "soldOut": false}, "2026-12-15": {"open": true, "slots": ["12–2 PM", "5–7 PM"], "soldOut": false}, "2026-12-16": {"open": true, "slots": ["5–7 PM"], "soldOut": false}, "2026-12-17": {"open": true, "slots": ["12–2 PM", "5–7 PM"], "soldOut": false}, "2026-12-18": {"open": false, "slots": [], "soldOut": false}, "2026-12-21": {"open": true, "slots": ["12–2 PM", "5–7 PM"], "soldOut": false}, "2026-12-22": {"open": true, "slots": ["12–2 PM", "5–7 PM"], "soldOut": false}, "2026-12-23": {"open": true, "slots": ["5–7 PM"], "soldOut": false}, "2026-12-24": {"open": true, "slots": ["12–2 PM", "5–7 PM"], "soldOut": false}, "2026-12-25": {"open": true, "slots": ["12–2 PM", "5–7 PM"], "soldOut": false}}}, "menu": {"week": "Sample menu · week of Dec 7", "image": "", "note": "Placeholder menu — Niki's hand-drawn menu photo will go here.", "dishes": [{"name": "Salmon shioyaki", "desc": "Salt-grilled salmon, lemon", "diet": ["pescatarian", "gluten-free"], "contains": ["fish"]}, {"name": "Tamagoyaki", "desc": "Rolled dashi omelette", "diet": ["vegetarian", "pescatarian"], "contains": ["egg", "fish", "soy"]}, {"name": "Kabocha nimono", "desc": "Simmered squash, ginger", "diet": ["vegan", "vegetarian", "pescatarian"], "contains": ["soy"]}, {"name": "Spinach goma-ae", "desc": "Blanched spinach, sesame dressing", "diet": ["vegan", "vegetarian", "pescatarian"], "contains": ["sesame", "soy"]}, {"name": "Chicken karaage", "desc": "Ginger-soy fried chicken", "diet": [], "contains": ["soy", "wheat"]}, {"name": "Seasonal pickles", "desc": "House tsukemono", "diet": ["vegan", "vegetarian", "pescatarian", "gluten-free"], "contains": []}, {"name": "Rice with furikake", "desc": "Koshihikari rice, seaweed-sesame sprinkle", "diet": ["vegetarian", "pescatarian"], "contains": ["sesame", "fish"]}]}, "pages": {"about": {"title": "about niki", "photo": "", "placeholder": true, "body": "Placeholder — a few lines from Niki about who she is, where she learned to cook, and why bentos.\n\nPlaceholder — what a box usually looks like: four tiers, a mix of protein, vegetables, rice and something sweet."}, "sourcing": {"title": "where it comes from", "photo": "", "placeholder": true, "body": "Placeholder — the markets and farms Niki buys from (e.g. a farmers market, a Japanese grocer, a fish supplier).\n\nPlaceholder — anything she makes from scratch: dashi, pickles, sauces."}, "pricing": {"title": "pricing", "photo": "", "placeholder": true, "body": "$100 per four-tier bento — enough food for two.\n\nPlaceholder — delivery is free within walking distance; tins are included with your first order.\n\nPay at handoff with Venmo, Zelle or cash."}, "tins": {"title": "tin drop", "photo": "", "placeholder": true, "body": "Placeholder — rinse your tins and leave them in the tote at Niki's door (or hand them back at your next delivery).\n\nPlaceholder — please return tins within a week so they can go out to the next neighbor."}}};
+
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2,"0");
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const DOW = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LOGO = '<svg class="logo"><use href="#wk-logo"/></svg>';
+let S = FALLBACK, qty = 1;
+
+async function loadSettings(){
+  try{
+    const ctrl = new AbortController(); const t = setTimeout(()=>ctrl.abort(), 4000);
+    const r = await fetch("settings.json?t=" + Date.now(), {cache:"no-store", signal:ctrl.signal});
+    clearTimeout(t);
+    if (r.ok) return await r.json();
+  }catch(e){}
+  return FALLBACK;
+}
+const smsHref = body => `sms:${S.site.phone}?&body=${encodeURIComponent(body)}`;
+const media = p => p ? (/^(https?:|data:)/.test(p) ? p : p + "?v=" + encodeURIComponent(S.updated||"")) : "";
+
+/* ---------------- banners ---------------- */
+function pauseActive(dateStr){
+  const p = S.pause || {};
+  if (!p.on) return false;
+  if (!p.until) return true;
+  return dateStr ? dateStr <= p.until : iso(new Date()) <= p.until;
+}
+function renderBanners(){
+  const b = (S.bulletin||"").trim();
+  $("bulletin").textContent = b; $("bulletin").classList.toggle("on", !!b);
+  const p = S.pause||{};
+  if (pauseActive()){
+    let when = "";
+    if (p.until){ const d = new Date(p.until+"T00:00"); d.setDate(d.getDate()+1); when = ` Back ${DOW[d.getDay()]} ${MON[d.getMonth()]} ${d.getDate()}.`; }
+    $("paused").innerHTML = `<b>orders are paused</b>${esc(p.note||"Niki's taking a little break.")}${esc(when)}`;
+    $("paused").classList.add("on");
+  } else $("paused").classList.remove("on");
+}
+
+/* ---------------- tabs / views ---------------- */
+const VIEWS = ["order","menu","about","sourcing","pricing","tins"];
+function show(first){
+  const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "order";
+  VIEWS.forEach(n => $("v-"+n).classList.toggle("on", n===v));
+  document.querySelectorAll("#tabbar a").forEach(a => {
+    if (a.getAttribute("href")==="#"+v) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current");
+  });
+  if (!first){
+    const y = $("tabanchor").getBoundingClientRect().top + scrollY;
+    if (scrollY > y) scrollTo({top:y, behavior:"instant"});
+  }
+}
+addEventListener("hashchange", ()=>show(false));
+
+/* ---------------- text pages ---------------- */
+function renderPage(key){
+  const p = (S.pages||{})[key] || {};
+  const photo = p.photo
+    ? `<div class="photo"><img src="${esc(media(p.photo))}" alt="" loading="lazy"></div>`
+    : `<div class="photo empty">${LOGO}<span>photo coming soon</span></div>`;
+  const paras = String(p.body||"").split(/\n\s*\n/).map(t=>t.trim()).filter(Boolean)
+    .map(t=>`<p>${esc(t).replace(/\n/g,"<br>")}</p>`).join("");
+  $("v-"+key).innerHTML = `<h2 class="page">${esc(p.title||key)}</h2>`
+    + (p.placeholder ? `<span class="ph">placeholder</span>` : "")
+    + photo + `<div class="body">${paras}</div>`;
+}
+
+/* ---------------- menu ---------------- */
+const DIETS = {vegan:"Vegan", vegetarian:"Vegetarian", pescatarian:"Pescatarian", "gluten-free":"Gluten-free"};
+const ALLERGENS = ["shellfish","fish","egg","dairy","soy","sesame","nuts","wheat"];
+let active = new Set();
+function renderMenu(){
+  const m = S.menu || {};
+  $("menuWeek").textContent = m.week || "";
+  $("menuNote").textContent = m.note || "";
+  const w = $("menuImgWrap");
+  if (m.image){
+    w.innerHTML = `<button type="button" class="menuimg" id="menuImg" aria-label="Open menu full size"><img src="${esc(media(m.image))}" alt="This week's hand-drawn menu"></button>`;
+    $("menuImg").onclick = ()=>{ $("lbImg").src = media(m.image); $("lightbox").classList.add("on"); };
+  } else {
+    w.innerHTML = `<div class="menuimg empty">${LOGO}<b>niki's menu</b><span>This week's hand-drawn menu will show up here once Niki posts it.</span></div>`;
+  }
+  const dishes = m.dishes || [];
+  const present = ALLERGENS.filter(a => dishes.some(d => (d.contains||[]).includes(a)));
+  const opts = Object.keys(DIETS).filter(k => dishes.some(d => (d.diet||[]).includes(k))).map(k=>({k, label:DIETS[k]}))
+    .concat(present.map(a=>({k:"no-"+a, label:"No "+a})));
+  $("filters").innerHTML = opts.map(o=>`<button type="button" data-k="${o.k}" aria-pressed="${active.has(o.k)}">${esc(o.label)}</button>`).join("");
+  $("filters").querySelectorAll("button").forEach(b=>b.onclick=()=>{
+    const k=b.dataset.k; active.has(k)?active.delete(k):active.add(k); renderMenu();
+  });
+  const fits = d => [...active].every(k => k.startsWith("no-") ? !(d.contains||[]).includes(k.slice(3)) : (d.diet||[]).includes(k));
+  const n = dishes.filter(fits).length;
+  $("filtnote").textContent = active.size ? `${n} of ${dishes.length} dishes fit — tell Niki in your order and she'll swap the rest.` : "";
+  $("dishes").innerHTML = dishes.map(d => {
+    const ok = (d.diet||[]).map(k=>`<span class="tag ok">${esc(DIETS[k]||k)}</span>`).join("");
+    const has = (d.contains||[]).length ? `<span class="tag has">contains ${esc((d.contains||[]).join(", "))}</span>` : "";
+    return `<li class="dish${active.size && !fits(d) ? " dim":""}"><div class="n">${esc(d.name)}</div>${d.desc?`<div class="d">${esc(d.desc)}</div>`:""}<div class="tags">${ok}${has}</div></li>`;
+  }).join("") || `<li class="dish"><div class="d">Dishes will be listed here.</div></li>`;
+}
+$("lbClose").onclick = ()=>$("lightbox").classList.remove("on");
+$("lightbox").onclick = e => { if (e.target.id==="lightbox") $("lightbox").classList.remove("on"); };
+addEventListener("keydown", e => { if (e.key==="Escape") $("lightbox").classList.remove("on"); });
+
+/* ---------------- order form ---------------- */
+function chips(container, name, options, opts={}){
+  const el = $(container); el.innerHTML = "";
+  options.forEach((o,i)=>{
+    const val = typeof o === "string" ? o : o.value;
+    const label = typeof o === "string" ? esc(o) : o.label;
+    const lab = document.createElement("label");
+    lab.className = "chip" + (opts.cls ? " "+opts.cls : "") + (o.sold ? " sold" : "");
+    lab.innerHTML = `<input type="radio" name="${name}" value="${esc(val)}"${o.sold?" disabled":""}${opts.checkFirst && i===0 ? " checked":""}><span>${label}</span>`;
+    el.appendChild(lab);
+  });
+}
+const picked = name => (document.querySelector(`input[name="${name}"]:checked`)||{}).value || "";
+
+function availableDays(){
+  const sc = S.schedule || {}, days = sc.days || {};
+  const out = [], today = new Date(); today.setHours(0,0,0,0);
+  for (let i = sc.leadDays ?? 1; i <= (sc.daysAhead ?? 14); i++){
+    const d = new Date(today); d.setDate(today.getDate()+i);
+    const k = iso(d), e = days[k];
+    if (!e || !e.open || !(e.slots||[]).length) continue;
+    if (pauseActive(k)) continue;
+    out.push({key:k, date:d, slots:e.slots, sold:!!e.soldOut});
+    if (out.length >= 10) break;
+  }
+  return out;
+}
+let DAYS = [];
+function renderDays(){
+  DAYS = availableDays();
+  if (!DAYS.filter(d=>!d.sold).length){
+    $("days").innerHTML = `<div class="nodays">No open days right now — tear off a tab below and text Niki to hear when orders open.</div>`;
+    $("f").classList.toggle("closed", pauseActive());
+    return;
+  }
+  $("f").classList.remove("closed");
+  chips("days","day", DAYS.map(d => ({
+    value:d.key, sold:d.sold,
+    label:`<small>${DOW[d.date.getDay()]}</small>${MON[d.date.getMonth()]} ${d.date.getDate()}${d.sold?"<em>sold out</em>":""}`
+  })), {cls:"day"});
+}
+function renderSlots(){
+  const d = DAYS.find(x=>x.key===picked("day"));
+  if (!d){ $("slotsWrap").classList.remove("on"); $("slots").innerHTML=""; return; }
+  const prev = picked("slot");
+  chips("slots","slot", d.slots, {checkFirst: d.slots.length===1});
+  if (prev && d.slots.includes(prev)) document.querySelector(`input[name="slot"][value="${CSS.escape(prev)}"]`).checked = true;
+  $("slotsWrap").classList.add("on");
+}
+function dayLabel(k){ const d=DAYS.find(x=>x.key===k); return d ? `${DOW[d.date.getDay()]} ${MON[d.date.getMonth()]} ${d.date.getDate()}` : ""; }
+
+function setQty(n){
+  qty = Math.max(1, Math.min(S.site.maxPerOrder||4, n));
+  $("qty").textContent = qty; $("feeds").textContent = `feeds ${qty*2}`; update();
+}
+$("minus").onclick = ()=>setQty(qty-1);
+$("plus").onclick  = ()=>setQty(qty+1);
+
+function build(){
+  const day = picked("day"), slot = picked("slot"), diet = picked("diet"), hand = picked("handoff"),
+        tins = picked("tins"), pay = picked("pay");
+  const name = $("name").value.trim(), phone = $("phone").value.trim(),
+        where = $("where").value.trim(), allergy = $("allergy").value.trim(), notes = $("notes").value.trim();
+  const price = S.site.price || 100;
+  const lines = [
+    `🍱 Bento order — Watanabe Kitchen`,
+    `Day: ${day ? dayLabel(day) : "—"}${slot ? " · " + slot : ""}`,
+    `Bentos: ${qty} (feeds ${qty*2}) · $${qty*price}`,
+    `Diet: ${diet}${allergy ? " · " + allergy : ""}`,
+    hand === "Deliver" ? `Deliver to: ${where || "—"}` : `Pickup at ${S.site.pickupAddress}`,
+    tins === "returning" ? `Tins: I'll drop mine off at your door` : `Tins: first order, need tins`,
+    `Pay: ${pay || "—"}`,
+    `Name: ${name || "—"}${phone ? " · " + phone : ""}`
+  ];
+  if (notes) lines.push(`Note: ${notes}`);
+  const missing = [];
+  if (!day) missing.push("a day");
+  else if (!slot) missing.push("a time window");
+  if (!name) missing.push("your name");
+  if (hand === "Deliver" && !where) missing.push("your building & unit");
+  if (!pay) missing.push("how you're paying");
+  return { text: lines.join("\n"), missing };
+}
+function update(){
+  $("whereWrap").classList.toggle("on", picked("handoff")==="Deliver");
+  const { text, missing } = build();
+  $("preview").textContent = text;
+  $("total").textContent = `$${qty*(S.site.price||100)}`;
+  const send = $("send");
+  if (missing.length){
+    send.setAttribute("aria-disabled","true"); send.href = "#";
+    $("missing").textContent = "Still need " + missing.join(", ") + ".";
+  } else {
+    send.removeAttribute("aria-disabled"); send.href = smsHref(text); $("missing").textContent = "";
+  }
+}
+$("f").addEventListener("change", e => { if (e.target.name==="day") renderSlots(); update(); });
+$("f").addEventListener("input", update);
+$("f").addEventListener("submit", e=>e.preventDefault());
+
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("on"); setTimeout(()=>t.classList.remove("on"),1600); }
+$("copy").onclick = async ()=>{
+  const { text } = build();
+  try { await navigator.clipboard.writeText(text); toast("Order copied — paste it in a text to Niki"); }
+  catch(e){ const r=document.createRange(); r.selectNodeContents($("preview")); const s=getSelection(); s.removeAllRanges(); s.addRange(r); toast("Selected — copy it from the box above"); }
+};
+
+/* ---------------- tear-off tabs ---------------- */
+function buildTabs(){
+  const wrap = $("tabs"), N = 8, preTorn = [2,6];
+  const tabHTML = `${LOGO}<div class="vt">text ${esc(S.site.phonePretty)}<br>japanese bentos<br>@${esc(S.site.instagram)}</div>`;
+  wrap.innerHTML = "";
+  for (let i=0;i<N;i++){
+    const t = document.createElement("div");
+    t.className = "tab" + (preTorn.includes(i) ? " torn" : "");
+    t.innerHTML = tabHTML; t.setAttribute("role","button");
+    t.setAttribute("aria-label","Tear off a tab with Niki's number");
+    t.tabIndex = preTorn.includes(i) ? -1 : 0;
+    wrap.appendChild(t);
+  }
+  function tear(t, dy){
+    if (t.classList.contains("torn")) return;
+    const r = t.getBoundingClientRect();
+    const f = document.createElement("div");
+    f.className = "flying"; f.innerHTML = tabHTML;
+    Object.assign(f.style,{left:r.left+"px",top:(r.top+14)+"px",width:r.width+"px",height:(r.height-14)+"px",
+      transform:`translateY(${dy||0}px) rotate(${(dy||0)/12}deg)`});
+    document.body.appendChild(f);
+    t.style.transform=""; t.classList.remove("pulling"); t.classList.add("torn"); t.tabIndex=-1;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      const dir = Math.random()<.5?-1:1;
+      f.style.transform = `translate(${dir*40}px, ${innerHeight*0.6}px) rotate(${dir*28}deg)`; f.style.opacity = "0";
+    }));
+    setTimeout(()=>f.remove(), 950);
+    if (navigator.vibrate) { try{ navigator.vibrate(12); }catch(e){} }
+    const g = $("got"); g.classList.remove("on"); void g.offsetWidth; g.classList.add("on");
+    setTimeout(()=>g.scrollIntoView({behavior:"smooth",block:"nearest"}), 300);
+  }
+  wrap.querySelectorAll(".tab").forEach(t=>{
+    let y0=null, dy=0, moved=false;
+    t.addEventListener("pointerdown",e=>{ if (t.classList.contains("torn")) return;
+      y0=e.clientY; dy=0; moved=false; t.classList.add("pulling"); try{ t.setPointerCapture(e.pointerId); }catch(_){} });
+    t.addEventListener("pointermove",e=>{ if (y0===null) return;
+      dy = Math.max(0, e.clientY - y0); if (dy>3) moved=true;
+      const pull = Math.min(dy, 70) * 0.5; t.style.transform = `translateY(${pull}px) rotate(${pull/10}deg)`;
+      if (dy > 70){ y0=null; tear(t, pull); } });
+    const end = ()=>{ if (y0===null) return; y0=null; t.classList.remove("pulling");
+      if (!moved || dy > 35) tear(t, Math.min(dy,70)*0.5); else t.style.transform=""; };
+    t.addEventListener("pointerup",end);
+    t.addEventListener("pointercancel",()=>{ y0=null; t.classList.remove("pulling"); t.style.transform=""; });
+    t.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); tear(t,0); } });
+  });
+}
+$("copyNum").onclick = async ()=>{
+  try{ await navigator.clipboard.writeText(S.site.phonePretty); toast("Number copied"); }
+  catch(e){ toast("Niki: " + S.site.phonePretty); }
+};
+
+/* ---------------- start ---------------- */
+(async function(){
+  show(true);
+  S = await loadSettings();
+  const site = S.site;
+  ["igTop","igBottom"].forEach(id=>{ $(id).href = `https://instagram.com/${site.instagram}`; $(id).textContent = "@"+site.instagram; });
+  document.querySelectorAll(".numText").forEach(e=>e.textContent = site.phonePretty);
+  $("pickupAddr").textContent = site.pickupAddress;
+  $("pitchPrice").textContent = `$${site.price} for a four-tiered bento filled with enough food for two, on a rotating seasonal menu.`;
+  if (site.permitNumber) $("permit").textContent = `Made in a Home Kitchen · LA County DPH permit #${site.permitNumber}`;
+  if (S.updated){ const u = new Date(S.updated); if (!isNaN(u)) $("updated").textContent = `Menu & schedule updated ${MON[u.getMonth()]} ${u.getDate()}`; }
+  $("join").href = smsHref("Hi Niki! Please add me to the Watanabe Kitchen weekly menu list 🍱");
+
+  renderBanners();
+  ["about","sourcing","pricing","tins"].forEach(renderPage);
+  renderMenu();
+  renderDays(); renderSlots();
+  chips("diet","diet",["Everything","Pescatarian","Vegetarian","Vegan"],{checkFirst:true});
+  chips("handoff","handoff",[{value:"Pickup",label:`Pick up · ${esc(site.pickupAddress)}`},{value:"Deliver",label:"Walk it to my door"}],{checkFirst:true});
+  chips("tins","tins",[{value:"first",label:"First order — I need tins"},{value:"returning",label:"I'll drop my tins at Niki's door"}],{checkFirst:true});
+  chips("pay","pay",site.payments||["Venmo","Zelle","Cash"]);
+  buildTabs();
+  try{
+    const saved = JSON.parse(localStorage.getItem("wk_me")||"{}");
+    ["name","phone","where"].forEach(k=>{ if(saved[k]) $(k).value = saved[k]; });
+    $("f").addEventListener("input", ()=>{ try{ localStorage.setItem("wk_me", JSON.stringify({name:$("name").value, phone:$("phone").value, where:$("where").value})); }catch(e){} });
+  }catch(e){}
+  update();
+})();
+
+</script>
+</body>
+</html>

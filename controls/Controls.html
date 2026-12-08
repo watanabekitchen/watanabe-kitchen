@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,400;0,500;0,600;0,700;0,800;1,800;1,900&display=swap" rel="stylesheet">
+<style>
+  :root{--brown:#6f5646;--brown-d:#5a4538;--cream:#f3ebe2;--cream-d:#e6d9cc;--ink:#2b211b;--line:rgba(43,33,27,.14);--ok:#3d7a4a;--bad:#a2422a}
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:"Rubik",system-ui,sans-serif;background:var(--brown);color:var(--ink);-webkit-font-smoothing:antialiased;
+    padding:env(safe-area-inset-top) 0 calc(96px + env(safe-area-inset-bottom))}
+  .wrap{max-width:560px;margin:0 auto;padding:18px 14px}
+  header{display:flex;align-items:center;justify-content:space-between;color:var(--cream);margin:4px 4px 16px}
+  header h1{margin:0;font-weight:900;font-style:italic;font-size:30px;letter-spacing:-.02em;text-transform:lowercase;line-height:1}
+  header a{color:var(--cream);font-size:14px;font-weight:600}
+  .card{background:var(--cream);border-radius:18px;padding:16px;margin:0 0 14px}
+  .card > h2{margin:0 0 2px;font-weight:800;font-style:italic;font-size:22px;text-transform:lowercase}
+  .card > p.sub{margin:0 0 12px;font-size:14px;opacity:.7}
+  label.f{display:block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;opacity:.7;margin:14px 0 6px}
+  input[type=text],input[type=number],input[type=date],input[type=password],textarea,select{
+    width:100%;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:11px 12px}
+  textarea{min-height:90px;resize:vertical;line-height:1.4}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  button{font:inherit;cursor:pointer}
+  .btn{border:0;border-radius:999px;padding:11px 16px;font-weight:700;font-size:15px;background:var(--brown-d);color:var(--cream)}
+  .btn.ghost{background:transparent;color:var(--brown-d);border:1.5px solid var(--brown-d)}
+  .btn.small{padding:7px 12px;font-size:13.5px}
+  .btn.danger{background:transparent;color:var(--bad);border:1.5px solid rgba(162,66,42,.4)}
+  .switch{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0}
+  .switch b{font-size:16px}
+  .switch small{display:block;font-size:13px;opacity:.65;font-weight:400}
+  .tog{position:relative;width:52px;height:30px;flex:none}
+  .tog input{opacity:0;width:0;height:0}
+  .tog span{position:absolute;inset:0;background:#cbbdaf;border-radius:999px;transition:.2s}
+  .tog span::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+  .tog input:checked + span{background:var(--brown-d)}
+  .tog input:checked + span::after{transform:translateX(22px)}
+  .pills{display:flex;flex-wrap:wrap;gap:6px}
+  .pill{border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:7px 11px;font-size:14px;font-weight:600}
+  .pill[aria-pressed=true]{background:var(--brown-d);color:var(--cream);border-color:var(--brown-d)}
+  .pill .x{margin-left:6px;opacity:.6}
+  .day{border-top:1.5px solid var(--line);padding:12px 0}
+  .day:first-child{border-top:0}
+  .dayhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+  .dayhead b{font-size:16px;min-width:94px}
+  .dayhead b small{display:block;font-weight:500;font-size:12px;opacity:.6}
+  .seg{display:flex;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:2px}
+  .seg button{border:0;background:transparent;border-radius:999px;padding:7px 10px;font-size:13.5px;font-weight:700;color:var(--ink);opacity:.7}
+  .seg button[aria-pressed=true]{opacity:1;background:var(--brown-d);color:var(--cream)}
+  .seg button.sold[aria-pressed=true]{background:#b7792c}
+  .day.off .pills{display:none}
+  .week{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.55;margin:14px 0 2px}
+  .photo{border-radius:12px;overflow:hidden;background:#fff;border:1.5px dashed var(--line);min-height:120px;display:flex;align-items:center;justify-content:center;color:rgba(43,33,27,.55);font-size:14px;margin-bottom:8px}
+  .photo img{display:block;width:100%;height:auto;max-height:420px;object-fit:contain;background:#fff}
+  .photoBtns{display:flex;gap:8px;flex-wrap:wrap}
+  .dish{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px;margin:10px 0}
+  .dish .lbl{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.6;margin:10px 0 6px}
+  .dish .top{display:flex;gap:8px}
+  .dish .top input{flex:1}
+  .pagecard{border-top:1.5px solid var(--line);padding-top:14px;margin-top:14px}
+  .pagecard:first-of-type{border-top:0;margin-top:0;padding-top:0}
+  .pagecard h3{margin:0;font-size:18px;font-weight:800;text-transform:lowercase;font-style:italic}
+  .savebar{position:fixed;left:0;right:0;bottom:0;background:rgba(90,69,56,.97);padding:12px 14px calc(12px + env(safe-area-inset-bottom));z-index:10;
+    display:flex;align-items:center;gap:12px;justify-content:center}
+  .savebar .btn{background:var(--cream);color:var(--brown-d);font-size:17px;padding:14px 22px;min-width:190px}
+  .savebar .btn[disabled]{opacity:.5}
+  .status{color:var(--cream);font-size:13.5px;max-width:200px;line-height:1.3}
+  .status.err{color:#ffc9b8}
+  .hint{font-size:13px;opacity:.65;margin:6px 0 0}
+  .center{text-align:center;color:var(--cream);padding:60px 20px;font-size:16px}
+  .hidden{display:none !important}
+  a.inline{color:var(--brown-d);font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>kitchen controls</h1>
+    <a id="viewSite" href="#" target="_blank">View site ↗</a>
+  </header>
+
+  <div id="loading" class="center">Loading…</div>
+
+  <!-- one-time connection -->
+  <section id="setup" class="card hidden">
+    <h2>connect to the website</h2>
+    <p class="sub">One-time step. Paste the GitHub key Adam made for the order page.</p>
+    <input type="password" id="token" placeholder="github_pat_…" autocomplete="off">
+    <p class="hint">It's saved privately in this Google account. Only you can open this app.</p>
+    <div style="margin-top:12px"><button class="btn" id="saveToken">Connect</button></div>
+    <p class="hint" id="setupErr" style="color:var(--bad)"></p>
+  </section>
+
+  <main id="main" class="hidden">
+
+    <!-- RIGHT NOW -->
+    <section class="card">
+      <h2>right now</h2>
+      <p class="sub">Shows at the top of the site.</p>
+      <label class="f" for="bulletin">Bulletin</label>
+      <textarea id="bulletin" style="min-height:64px" placeholder="e.g. Extra miso soup this week! Leave empty to hide."></textarea>
+      <div class="switch" style="margin-top:12px">
+        <div><b>Pause all orders</b><small>For trips or busy weeks. Days stay as you set them.</small></div>
+        <label class="tog"><input type="checkbox" id="pauseOn"><span></span></label>
+      </div>
+      <div id="pauseMore" class="hidden">
+        <div class="row">
+          <div><label class="f" for="pauseUntil">Paused through</label><input type="date" id="pauseUntil"></div>
+          <div><label class="f" for="pauseNote">Message</label><input type="text" id="pauseNote" placeholder="Away visiting family"></div>
+        </div>
+        <p class="hint">Leave the date empty to pause until you switch it off.</p>
+      </div>
+    </section>
+
+    <!-- SCHEDULE -->
+    <section class="card">
+      <h2>schedule</h2>
+      <p class="sub">Tap Open, Sold out or Off for each day, then pick the time windows.</p>
+      <label class="f">Time windows you offer</label>
+      <div class="pills" id="slotOptions"></div>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <input type="text" id="newSlot" placeholder="Add a window, e.g. 6–8 PM">
+        <button class="btn small" id="addSlot">Add</button>
+      </div>
+      <div id="days" style="margin-top:8px"></div>
+    </section>
+
+    <!-- MENU -->
+    <section class="card">
+      <h2>this week's menu</h2>
+      <p class="sub">Snap your hand-drawn menu, then list the dishes so people can filter by diet.</p>
+      <label class="f" for="menuWeek">Week label</label>
+      <input type="text" id="menuWeek" placeholder="Week of Dec 14">
+      <label class="f">Menu photo</label>
+      <div class="photo" id="menuPhoto"></div>
+      <div class="photoBtns">
+        <label class="btn small" style="display:inline-block">Upload photo<input type="file" accept="image/*" class="hidden" data-kind="menu" data-target="menu.image"></label>
+        <button class="btn small danger" data-remove="menu.image">Remove</button>
+      </div>
+      <label class="f" for="menuNote">Note under the menu</label>
+      <textarea id="menuNote" style="min-height:60px" placeholder="Optional"></textarea>
+      <label class="f">Dishes</label>
+      <div id="dishes"></div>
+      <button class="btn ghost small" id="addDish">+ Add dish</button>
+    </section>
+
+    <!-- PAGES -->
+    <section class="card">
+      <h2>pages</h2>
+      <p class="sub">The About, Sourcing, Pricing and Tins tabs. A blank line starts a new paragraph.</p>
+      <div id="pages"></div>
+    </section>
+
+    <!-- BASICS -->
+    <section class="card">
+      <h2>basics</h2>
+      <div class="row">
+        <div><label class="f" for="price">Price per bento ($)</label><input type="number" id="price" min="1" inputmode="numeric"></div>
+        <div><label class="f" for="maxPer">Max bentos per order</label><input type="number" id="maxPer" min="1" max="20" inputmode="numeric"></div>
+      </div>
+      <div class="row">
+        <div><label class="f" for="daysAhead">Show days up to</label>
+          <select id="daysAhead"><option value="7">1 week ahead</option><option value="14">2 weeks ahead</option><option value="21">3 weeks ahead</option></select></div>
+        <div><label class="f" for="leadDays">Earliest order</label>
+          <select id="leadDays"><option value="0">Same day</option><option value="1">Next day</option><option value="2">2 days ahead</option></select></div>
+      </div>
+      <label class="f" for="pickup">Pickup address</label>
+      <input type="text" id="pickup">
+      <label class="f" for="permit">Home kitchen permit # (shows in the footer)</label>
+      <input type="text" id="permit" placeholder="Optional">
+    </section>
+  </main>
+</div>
+
+<div class="savebar hidden" id="savebar">
+  <span class="status" id="status">All changes are live.</span>
+  <button class="btn" id="save" disabled>Save &amp; publish</button>
+</div>
+
+<script>
+  // show problems on screen instead of a stuck "Loading…"
+  window.onerror = function(m, src, line){ var el = document.getElementById("loading"); if (el) el.textContent = "Error: " + m + " (line " + line + ")"; };
+  window.addEventListener("unhandledrejection", function(e){ var el = document.getElementById("loading"); if (el && !el.classList.contains("hidden")) el.textContent = "Error: " + (e.reason && e.reason.message || e.reason); });
+  setTimeout(function(){ var el = document.getElementById("loading"); if (el && !el.classList.contains("hidden") && el.textContent === "Loading…") el.textContent = "Still loading… (no answer from Google after 20s — try reloading)"; }, 20000);
+</script>
+<script>
+/* ---------------- talk to Code.gs ---------------- */
+function call(fn){
+  const args = [].slice.call(arguments,1);
+  return new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(e=>rej(e && e.message ? e : new Error(String(e))))[fn](...args));
+}
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad = n => String(n).padStart(2,"0");
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const DOW = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"], MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const DIETS = [["vegan","Vegan"],["vegetarian","Vegetarian"],["pescatarian","Pescatarian"],["gluten-free","Gluten-free"]];
+const ALLERGENS = ["shellfish","fish","egg","dairy","soy","sesame","nuts","wheat"];
+const IMAGES = "image/" + "*";   /* written in two parts: Apps Script strips anything that looks like a comment */
+const PAGES = [["about","About"],["sourcing","Sourcing"],["pricing","Pricing"],["tins","Tin drop"]];
+let S = null, SHA = null, SITE = "", dirty = false, busy = 0;
+
+function setStatus(msg, err){ $("status").textContent = msg; $("status").classList.toggle("err", !!err); }
+function markDirty(){ dirty = true; $("save").disabled = busy>0; setStatus("Not published yet."); }
+window.addEventListener("beforeunload", e => { if (dirty){ e.preventDefault(); e.returnValue = ""; } });
+
+/* get/set by "a.b.c" path */
+const getP = (o,p) => p.split(".").reduce((a,k)=>a&&a[k], o);
+const setP = (o,p,v) => { const ks=p.split("."); const last=ks.pop(); const t=ks.reduce((a,k)=>a[k]=a[k]||{}, o); t[last]=v; };
+const mediaUrl = p => !p ? "" : (/^(https?:|data:)/.test(p) ? p : SITE + p);
+const localPreview = {};   // path -> data URL, so new photos show before the site rebuilds
+
+/* ---------------- start ---------------- */
+async function start(){
+  try{
+    const st = await call("getState");
+    SITE = st.siteUrl; $("viewSite").href = SITE;
+    $("loading").classList.add("hidden");
+    if (!st.configured){ $("setup").classList.remove("hidden"); return; }
+    S = st.settings; SHA = st.sha;
+    normalize(); render();
+    $("main").classList.remove("hidden"); $("savebar").classList.remove("hidden");
+  }catch(e){ $("loading").textContent = "Couldn't load: " + e.message; }
+}
+$("saveToken").onclick = async ()=>{
+  $("setupErr").textContent = ""; $("saveToken").disabled = true;
+  try{ await call("saveToken", $("token").value); location.reload(); }
+  catch(e){ $("setupErr").textContent = e.message; $("saveToken").disabled = false; }
+};
+
+function normalize(){
+  S.site = S.site || {}; S.pause = S.pause || {on:false,until:"",note:""};
+  S.schedule = S.schedule || {}; S.schedule.days = S.schedule.days || {};
+  S.schedule.slotOptions = S.schedule.slotOptions || ["12–2 PM","5–7 PM"];
+  S.menu = S.menu || {}; S.menu.dishes = S.menu.dishes || [];
+  S.pages = S.pages || {};
+  PAGES.forEach(([k,l]) => S.pages[k] = S.pages[k] || {title:l.toLowerCase(), body:"", photo:"", placeholder:true});
+  // drop days that are already past
+  const today = iso(new Date());
+  Object.keys(S.schedule.days).forEach(k => { if (k < today) delete S.schedule.days[k]; });
+}
+
+/* ---------------- render ---------------- */
+function render(){
+  bind("bulletin", "bulletin");
+  $("pauseOn").checked = !!S.pause.on; $("pauseMore").classList.toggle("hidden", !S.pause.on);
+  $("pauseOn").onchange = () => { S.pause.on = $("pauseOn").checked; $("pauseMore").classList.toggle("hidden", !S.pause.on); markDirty(); };
+  bind("pauseUntil", "pause.until"); bind("pauseNote", "pause.note");
+  renderSlotOptions(); renderDays();
+  bind("menuWeek","menu.week"); bind("menuNote","menu.note");
+  renderPhoto("menuPhoto","menu.image");
+  renderDishes(); renderPages();
+  bind("price","site.price", Number); bind("maxPer","site.maxPerOrder", Number);
+  bind("pickup","site.pickupAddress"); bind("permit","site.permitNumber");
+  $("daysAhead").value = String(S.schedule.daysAhead ?? 14);
+  $("daysAhead").onchange = () => { S.schedule.daysAhead = Number($("daysAhead").value); markDirty(); };
+  $("leadDays").value = String(S.schedule.leadDays ?? 1);
+  $("leadDays").onchange = () => { S.schedule.leadDays = Number($("leadDays").value); markDirty(); };
+  wirePhotoInputs(document);
+}
+function bind(id, path, cast){
+  const el = $(id); const v = getP(S, path); el.value = v ?? "";
+  el.oninput = () => { setP(S, path, cast ? cast(el.value) : el.value); markDirty(); };
+}
+
+/* time windows */
+function renderSlotOptions(){
+  const opts = S.schedule.slotOptions;
+  $("slotOptions").innerHTML = opts.length ? opts.map((o,i)=>`<button class="pill" data-i="${i}" title="Remove">${esc(o)}<span class="x">✕</span></button>`).join("")
+    : `<span class="hint">No windows yet — add one below.</span>`;
+  $("slotOptions").querySelectorAll("button").forEach(b => b.onclick = () => {
+    const o = opts[b.dataset.i];
+    if (!confirmInline(b, `Remove “${o}”?`)) return;
+    opts.splice(b.dataset.i,1);
+    Object.values(S.schedule.days).forEach(d => d.slots = (d.slots||[]).filter(s=>s!==o));
+    renderSlotOptions(); renderDays(); markDirty();
+  });
+}
+function confirmInline(btn, msg){   // tap twice to confirm (dialogs don't work well in this app)
+  if (btn.dataset.armed){ return true; }
+  btn.dataset.armed = "1"; const old = btn.innerHTML; btn.innerHTML = esc(msg);
+  setTimeout(()=>{ if (btn.isConnected){ delete btn.dataset.armed; btn.innerHTML = old; } }, 2500);
+  return false;
+}
+$("addSlot").onclick = () => {
+  const v = $("newSlot").value.trim(); if (!v) return;
+  if (!S.schedule.slotOptions.includes(v)) S.schedule.slotOptions.push(v);
+  $("newSlot").value = ""; renderSlotOptions(); renderDays(); markDirty();
+};
+
+/* days */
+function renderDays(){
+  const out = [], today = new Date(); today.setHours(0,0,0,0);
+  let lastWeek = null;
+  for (let i = 0; i < 28; i++){
+    const d = new Date(today); d.setDate(today.getDate()+i);
+    const k = iso(d), e = S.schedule.days[k] || {open:false, slots:[], soldOut:false};
+    const state = !e.open ? "off" : (e.soldOut ? "sold" : "open");
+    const monday = new Date(d); monday.setDate(d.getDate() - ((d.getDay()+6)%7));
+    const wk = iso(monday);
+    if (wk !== lastWeek){ out.push(`<div class="week">Week of ${MON[monday.getMonth()]} ${monday.getDate()}</div>`); lastWeek = wk; }
+    out.push(`<div class="day ${state==="off"?"off":""}" data-k="${k}">
+      <div class="dayhead"><b>${DOW[d.getDay()]} ${MON[d.getMonth()]} ${d.getDate()}${i===0?"<small>today</small>":""}</b>
+        <div class="seg">
+          <button data-s="open" aria-pressed="${state==="open"}">Open</button>
+          <button data-s="sold" class="sold" aria-pressed="${state==="sold"}">Sold out</button>
+          <button data-s="off" aria-pressed="${state==="off"}">Off</button>
+        </div></div>
+      <div class="pills">${S.schedule.slotOptions.map(o=>`<button class="pill" data-slot="${esc(o)}" aria-pressed="${(e.slots||[]).includes(o)}">${esc(o)}</button>`).join("")}</div>
+    </div>`);
+  }
+  $("days").innerHTML = out.join("");
+  $("days").querySelectorAll(".day").forEach(row => {
+    const k = row.dataset.k;
+    row.querySelectorAll(".seg button").forEach(b => b.onclick = () => {
+      const e = S.schedule.days[k] || (S.schedule.days[k] = {open:false, slots:[], soldOut:false});
+      const s = b.dataset.s;
+      e.open = s !== "off"; e.soldOut = s === "sold";
+      if (e.open && !(e.slots||[]).length) e.slots = defaultSlots(k);
+      renderDays(); markDirty();
+    });
+    row.querySelectorAll(".pills .pill").forEach(p => p.onclick = () => {
+      const e = S.schedule.days[k]; const o = p.dataset.slot;
+      e.slots = e.slots.includes(o) ? e.slots.filter(x=>x!==o) : S.schedule.slotOptions.filter(x => x===o || e.slots.includes(x));
+      if (!e.slots.length) { e.open = false; e.soldOut = false; }
+      renderDays(); markDirty();
+    });
+  });
+}
+function defaultSlots(k){   // same windows as this weekday last week, else all of them
+  const d = new Date(k+"T00:00"); d.setDate(d.getDate()-7);
+  const prev = S.schedule.days[iso(d)];
+  return prev && prev.open && prev.slots && prev.slots.length ? prev.slots.slice() : S.schedule.slotOptions.slice();
+}
+
+/* photos */
+function renderPhoto(boxId, path){
+  const p = getP(S, path);
+  const src = localPreview[p] || mediaUrl(p);
+  $(boxId).innerHTML = p ? `<img src="${esc(src)}" alt="">` : "No photo yet";
+}
+function wirePhotoInputs(root){
+  root.querySelectorAll('input[type=file][data-target]').forEach(inp => inp.onchange = async () => {
+    const f = inp.files && inp.files[0]; inp.value = ""; if (!f) return;
+    const path = inp.dataset.target, box = inp.closest(".card, .pagecard").querySelector(".photo");
+    busy++; $("save").disabled = true; setStatus("Uploading photo…");
+    try{
+      const dataUrl = await shrink(f, inp.dataset.kind === "menu" ? 2000 : 1600);
+      box.innerHTML = `<img src="${dataUrl}" alt="">`;
+      const rel = await call("uploadImage", dataUrl, inp.dataset.kind);
+      localPreview[rel] = dataUrl; setP(S, path, rel);
+      busy--; markDirty(); setStatus("Photo uploaded — tap Save to publish.");
+    }catch(e){ busy--; $("save").disabled = !dirty; setStatus("Photo failed: " + e.message, true); renderPhoto(box.id, path); }
+  });
+  root.querySelectorAll('[data-remove]').forEach(b => b.onclick = () => {
+    const path = b.dataset.remove; setP(S, path, "");
+    const box = b.closest(".card, .pagecard").querySelector(".photo"); renderPhoto(box.id, path); markDirty();
+  });
+}
+function shrink(file, max){
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement("canvas"); c.width = Math.round(img.width*k); c.height = Math.round(img.height*k);
+      const ctx = c.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0,0,c.width,c.height);
+      ctx.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      res(c.toDataURL("image/jpeg", 0.85));
+    };
+    img.onerror = () => rej(new Error("couldn't read that photo"));
+    img.src = url;
+  });
+}
+
+/* dishes */
+function renderDishes(){
+  const ds = S.menu.dishes;
+  $("dishes").innerHTML = ds.map((d,i)=>`<div class="dish" data-i="${i}">
+    <div class="top"><input type="text" data-f="name" placeholder="Dish name" value="${esc(d.name)}"><button class="btn small danger" data-del>Remove</button></div>
+    <input type="text" data-f="desc" placeholder="Short description (optional)" value="${esc(d.desc)}" style="margin-top:8px">
+    <div class="lbl">Good for</div>
+    <div class="pills">${DIETS.map(([k,l])=>`<button class="pill" data-diet="${k}" aria-pressed="${(d.diet||[]).includes(k)}">${l}</button>`).join("")}</div>
+    <div class="lbl">Contains</div>
+    <div class="pills">${ALLERGENS.map(a=>`<button class="pill" data-has="${a}" aria-pressed="${(d.contains||[]).includes(a)}">${a}</button>`).join("")}</div>
+  </div>`).join("") || `<p class="hint">No dishes yet.</p>`;
+  $("dishes").querySelectorAll(".dish").forEach(el => {
+    const d = ds[el.dataset.i];
+    el.querySelectorAll("input[data-f]").forEach(inp => inp.oninput = () => { d[inp.dataset.f] = inp.value; markDirty(); });
+    el.querySelectorAll("[data-diet]").forEach(b => b.onclick = () => { toggle(d,"diet",b.dataset.diet); b.setAttribute("aria-pressed",(d.diet||[]).includes(b.dataset.diet)); markDirty(); });
+    el.querySelectorAll("[data-has]").forEach(b => b.onclick = () => { toggle(d,"contains",b.dataset.has); b.setAttribute("aria-pressed",(d.contains||[]).includes(b.dataset.has)); markDirty(); });
+    el.querySelector("[data-del]").onclick = e => { if (!confirmInline(e.currentTarget, "Tap again")) return; ds.splice(el.dataset.i,1); renderDishes(); markDirty(); };
+  });
+}
+function toggle(o,key,v){ o[key] = o[key]||[]; o[key] = o[key].includes(v) ? o[key].filter(x=>x!==v) : o[key].concat(v); }
+$("addDish").onclick = () => { S.menu.dishes.push({name:"",desc:"",diet:[],contains:[]}); renderDishes(); markDirty();
+  const all = $("dishes").querySelectorAll('input[data-f="name"]'); all[all.length-1].focus(); };
+
+/* pages */
+function renderPages(){
+  $("pages").innerHTML = PAGES.map(([k,l])=>`<div class="pagecard">
+    <h3>${l}</h3>
+    <label class="f" for="pt-${k}">Title</label><input type="text" id="pt-${k}">
+    <label class="f">Photo</label>
+    <div class="photo" id="pp-${k}"></div>
+    <div class="photoBtns">
+      <label class="btn small" style="display:inline-block">Upload photo<input type="file" accept="${IMAGES}" class="hidden" data-kind="${k}" data-target="pages.${k}.photo"></label>
+      <button class="btn small danger" data-remove="pages.${k}.photo">Remove</button>
+    </div>
+    <label class="f" for="pb-${k}">Text</label><textarea id="pb-${k}" style="min-height:130px"></textarea>
+    <div class="switch"><div><b style="font-size:14px">Still a placeholder</b><small>Shows a “placeholder” tag on the page</small></div>
+      <label class="tog"><input type="checkbox" id="ph-${k}"><span></span></label></div>
+  </div>`).join("");
+  PAGES.forEach(([k])=>{
+    bind("pt-"+k, `pages.${k}.title`); bind("pb-"+k, `pages.${k}.body`);
+    $("ph-"+k).checked = !!S.pages[k].placeholder;
+    $("ph-"+k).onchange = () => { S.pages[k].placeholder = $("ph-"+k).checked; markDirty(); };
+    renderPhoto("pp-"+k, `pages.${k}.photo`);
+  });
+}
+
+/* ---------------- save ---------------- */
+$("save").onclick = async () => {
+  $("save").disabled = true; setStatus("Publishing…");
+  S.menu.dishes = S.menu.dishes.filter(d => (d.name||"").trim());
+  try{
+    const r = await call("saveSettings", JSON.stringify(S), SHA);
+    SHA = r.sha; dirty = false; renderDishes();
+    setStatus("Published! The site updates in about a minute.");
+  }catch(e){ $("save").disabled = false; setStatus(e.message, true); }
+};
+
+start();
+</script>
+</body>
+</html>
